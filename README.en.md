@@ -5,7 +5,6 @@
   <img src="docs/brand/banner.webp" width="100%" alt="Kexplorer">
 </picture>
 
-# Kexplorer
 
 **The file explorer that doesn't keep you waiting.**
 
@@ -36,7 +35,7 @@ Built in Rust, frameless, black and gold or one of four other color schemes.
 
 </div>
 
-## Measured, not guessed
+## Benchmarks
 
 | | |
 |---|---|
@@ -230,7 +229,7 @@ cargo build --release -p kexplorer-setup
 
 ## Privacy
 
-Kexplorer sends nothing to the internet. No account, no statistics. The update check stays off until you turn it on in the settings. Then Kexplorer asks github.com once at startup for the latest version, nothing else. Index, favorites and settings live in `%LOCALAPPDATA%\Kexplorer` and can be deleted at any time.
+Kexplorer sends nothing to the internet and needs no account. The update check stays off until you turn it on in the settings. Then Kexplorer asks github.com once at startup for the latest version, nothing else. Index, favorites and settings live in `%LOCALAPPDATA%\Kexplorer` and can be deleted at any time.
 
 ## License
 

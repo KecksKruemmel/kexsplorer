@@ -5,7 +5,6 @@
   <img src="docs/brand/banner.webp" width="100%" alt="Kexplorer">
 </picture>
 
-# Kexplorer
 
 **Der Datei-Explorer, der nicht auf sich warten lässt.**
 
@@ -34,7 +33,7 @@ Aus Rust gebaut, ohne Rahmen, in Schwarz und Gold oder einer von vier anderen Fa
 
 </div>
 
-## Gemessen, nicht geschätzt
+## Messwerte
 
 | | |
 |---|---|
@@ -251,7 +250,7 @@ Unter `target/release/` liegen dann `kexplorer.exe` und `kexplorer-setup.exe`, d
 
 ## Datenschutz
 
-Kexplorer schickt nichts ins Internet. Kein Konto, keine Statistiken. Die Update-Prüfung ist aus, bis du sie in den Einstellungen einschaltest. Dann fragt Kexplorer beim Start einmal github.com nach der neuesten Version, sonst nichts. Index, Favoriten und Einstellungen liegen in `%LOCALAPPDATA%\Kexplorer` und lassen sich jederzeit löschen.
+Kexplorer schickt nichts ins Internet und braucht kein Konto. Die Update-Prüfung ist aus, bis du sie in den Einstellungen einschaltest. Dann fragt Kexplorer beim Start einmal github.com nach der neuesten Version, sonst nichts. Index, Favoriten und Einstellungen liegen in `%LOCALAPPDATA%\Kexplorer` und lassen sich jederzeit löschen.
 
 ## Geplant
 
