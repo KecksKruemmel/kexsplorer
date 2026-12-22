@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="assets/icon.png" width="128" alt="Kexplorer">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/brand/banner-still.webp">
+  <img src="docs/brand/banner.webp" width="100%" alt="Kexplorer">
+</picture>
 
 # Kexplorer
 
@@ -10,17 +13,22 @@ Finds any file on your PC while you are still typing. Shows you what fills up yo
 Renames a hundred photos at once. Finds duplicate files. Shows two folders side by side.<br>
 Built in Rust, frameless, black and gold or one of four other color schemes.
 
-![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0c0c0c?style=flat-square&logo=windows&logoColor=d4af37)
-![Rust](https://img.shields.io/badge/Rust-egui-0c0c0c?style=flat-square&logo=rust&logoColor=d4af37)
-![License](https://img.shields.io/badge/License-MIT-0c0c0c?style=flat-square&labelColor=0c0c0c&color=d4af37)
-![Telemetry](https://img.shields.io/badge/Telemetry-none-0c0c0c?style=flat-square&labelColor=0c0c0c&color=d4af37)
-![Admin](https://img.shields.io/badge/Admin%20rights-not%20needed-0c0c0c?style=flat-square&labelColor=0c0c0c&color=d4af37)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-e0a020?logo=windows&style=flat-square&labelColor=0c0b10&logoColor=white)
+![Rust](https://img.shields.io/badge/Rust-egui-e0a020?logo=rust&style=flat-square&labelColor=0c0b10&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-e0a020?style=flat-square&labelColor=0c0b10&logoColor=white)
+![Telemetry](https://img.shields.io/badge/Telemetry-none-e0a020?style=flat-square&labelColor=0c0b10&logoColor=white)
+![Admin](https://img.shields.io/badge/Admin%20rights-not%20needed-e0a020?style=flat-square&labelColor=0c0b10&logoColor=white)
 
 [Deutsch](README.md) · **English**
 
 <a href="../../releases/latest"><b>Download</b></a> · <a href="#features">Features</a> · <a href="#comparison">Comparison</a> · <a href="#shortcuts">Shortcuts</a>
 
 <br>
+
+<p align="center">
+  <a href="../../releases/latest"><img src="docs/brand/dl_lime_en.webp" height="46" alt="Download"></a>
+  <a href="https://discord.gg/bPB3p9ranD"><img src="docs/brand/discord.webp" height="46" alt="Discord"></a>
+</p>
 
 <img src="assets/demo.gif" alt="Kexplorer in action" width="900">
 

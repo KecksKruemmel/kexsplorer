@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="assets/icon.png" width="128" alt="Kexplorer">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/brand/banner-still.webp">
+  <img src="docs/brand/banner.webp" width="100%" alt="Kexplorer">
+</picture>
 
 # Kexplorer
 
@@ -10,17 +13,22 @@ Findet jede Datei auf deinem PC, während du noch tippst. Zeigt dir, was deine P
 Benennt hundert Fotos auf einmal um. Findet doppelte Dateien. Zeigt zwei Ordner nebeneinander.<br>
 Aus Rust gebaut, ohne Rahmen, in Schwarz und Gold oder einer von vier anderen Farben.
 
-![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0c0c0c?style=flat-square&logo=windows&logoColor=d4af37)
-![Rust](https://img.shields.io/badge/Rust-egui-0c0c0c?style=flat-square&logo=rust&logoColor=d4af37)
-![Lizenz](https://img.shields.io/badge/Lizenz-MIT-0c0c0c?style=flat-square&labelColor=0c0c0c&color=d4af37)
-![Telemetrie](https://img.shields.io/badge/Telemetrie-keine-0c0c0c?style=flat-square&labelColor=0c0c0c&color=d4af37)
-![Adminrechte](https://img.shields.io/badge/Adminrechte-nicht%20n%C3%B6tig-0c0c0c?style=flat-square&labelColor=0c0c0c&color=d4af37)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-e0a020?logo=windows&style=flat-square&labelColor=0c0b10&logoColor=white)
+![Rust](https://img.shields.io/badge/Rust-egui-e0a020?logo=rust&style=flat-square&labelColor=0c0b10&logoColor=white)
+![Lizenz](https://img.shields.io/badge/Lizenz-MIT-e0a020?style=flat-square&labelColor=0c0b10&logoColor=white)
+![Telemetrie](https://img.shields.io/badge/Telemetrie-keine-e0a020?style=flat-square&labelColor=0c0b10&logoColor=white)
+![Adminrechte](https://img.shields.io/badge/Adminrechte-nicht%20n%C3%B6tig-e0a020?style=flat-square&labelColor=0c0b10&logoColor=white)
 
 **Deutsch** · [English](README.en.md)
 
 <a href="../../releases/latest"><b>Herunterladen</b></a> · <a href="#funktionen">Funktionen</a> · <a href="#vergleich">Vergleich</a> · <a href="#tastenkürzel">Tastenkürzel</a>
 
 <br>
+
+<p align="center">
+  <a href="../../releases/latest"><img src="docs/brand/dl_lime.webp" height="46" alt="Download"></a>
+  <a href="https://discord.gg/bPB3p9ranD"><img src="docs/brand/discord.webp" height="46" alt="Discord"></a>
+</p>
 
 <img src="assets/demo.gif" alt="Kexplorer in Aktion" width="900">
 
