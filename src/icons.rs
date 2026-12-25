@@ -36,7 +36,6 @@ pub enum Icon {
     Restore,
     Settings,
     Map,
-    Rename,
     Archive,
     Split,
     Cloud,
@@ -243,13 +242,6 @@ pub fn paint(painter: &egui::Painter, rect: Rect, icon: Icon, color: Color32) {
             line(vec![p(0.5, 0.42), p(0.86, 0.42)]);
             line(vec![p(0.68, 0.42), p(0.68, 0.82)]);
         }
-        Icon::Rename => {
-            painter.rect_stroke(Rect::from_min_max(p(0.12, 0.34), p(0.7, 0.66)), 2.0, st, egui::StrokeKind::Middle);
-            line(vec![p(0.8, 0.22), p(0.8, 0.78)]);
-            line(vec![p(0.72, 0.22), p(0.88, 0.22)]);
-            line(vec![p(0.72, 0.78), p(0.88, 0.78)]);
-            line(vec![p(0.24, 0.5), p(0.46, 0.5)]);
-        }
         Icon::Split => {
             painter.rect_stroke(Rect::from_min_max(p(0.14, 0.22), p(0.86, 0.78)), 3.0, st, egui::StrokeKind::Middle);
             line(vec![p(0.5, 0.22), p(0.5, 0.78)]);
@@ -266,12 +258,13 @@ pub fn folder_solid(painter: &egui::Painter, rect: Rect) {
     let s = rect.width().min(rect.height());
     let r = Rect::from_center_size(rect.center(), Vec2::splat(s));
     let p = |x: f32, y: f32| pos2(r.left() + x * s, r.top() + y * s);
-    let back = theme::gold().lerp_to_gamma(Color32::BLACK, 0.3);
-    let front = theme::gold().lerp_to_gamma(Color32::WHITE, 0.08);
+    let base = theme::gold().lerp_to_gamma(theme::muted(), 0.3);
+    let back = base.lerp_to_gamma(Color32::BLACK, 0.3);
+    let front = base;
     painter.rect_filled(Rect::from_min_max(p(0.06, 0.16), p(0.46, 0.4)), 0.12 * s, back);
     painter.rect_filled(Rect::from_min_max(p(0.06, 0.26), p(0.94, 0.86)), 0.12 * s, back);
     painter.rect_filled(Rect::from_min_max(p(0.06, 0.36), p(0.94, 0.86)), 0.12 * s, front);
-    painter.rect_filled(Rect::from_min_max(p(0.1, 0.38), p(0.9, 0.44)), 0.04 * s, theme::gold().lerp_to_gamma(Color32::WHITE, 0.35));
+    painter.rect_filled(Rect::from_min_max(p(0.1, 0.38), p(0.9, 0.44)), 0.04 * s, base.lerp_to_gamma(Color32::WHITE, 0.25));
 }
 
 pub fn for_place(label: &str) -> Icon {
@@ -289,33 +282,58 @@ pub fn for_place(label: &str) -> Icon {
 }
 
 pub fn button(ui: &mut egui::Ui, icon: Icon, on: bool, enabled: bool, tip: &str) -> bool {
-    let size = vec2(32.0, 30.0);
-    let (rect, resp) = ui.allocate_exact_size(size, if enabled { Sense::click() } else { Sense::hover() });
+    let (rect, resp) = ui.allocate_exact_size(vec2(30.0, 28.0), if enabled { Sense::click() } else { Sense::hover() });
     let hovered = enabled && resp.hovered();
-    let fill = if on {
-        theme::row_selected()
-    } else if hovered {
-        theme::row_hover()
-    } else {
-        theme::widget()
-    };
-    let stroke = if on || hovered { Stroke::new(1.0, theme::gold_dim()) } else { Stroke::new(1.0, theme::line()) };
-    ui.painter().rect(rect, 8.0, fill, stroke, egui::StrokeKind::Inside);
-    let color = if !enabled {
-        theme::line()
+    if theme::device() {
+        let lit = ui.ctx().animate_bool_with_time(resp.id.with("l"), on, 0.15);
+        ui.painter().add(crate::kit::key_shape(rect.shrink(1.0), enabled && resp.is_pointer_button_down_on(), f32::from(hovered), lit));
     } else if on || hovered {
+        ui.painter().rect_filled(rect, theme::R_CONTROL, theme::soft(on));
+    }
+    let color = if !enabled {
+        theme::line().lerp_to_gamma(theme::muted(), if theme::device() { 0.5 } else { 0.35 })
+    } else if on && theme::device() {
         theme::gold()
-    } else {
+    } else if on || hovered {
         theme::text()
+    } else {
+        theme::muted()
     };
     paint(ui.painter(), rect.shrink(7.0), icon, color);
     let resp = resp.on_hover_text(tip);
     enabled && resp.clicked()
 }
 
+pub fn segmented(ui: &mut egui::Ui, items: &[(Icon, &str)], selected: usize) -> Option<usize> {
+    let seg = vec2(30.0, 28.0);
+    let (rect, _) = ui.allocate_exact_size(vec2(seg.x * items.len() as f32 + 4.0, seg.y), Sense::hover());
+    let device = theme::device();
+    if !device {
+        ui.painter().rect(rect, theme::R_CONTROL, theme::panel(), Stroke::new(1.0, theme::line()), egui::StrokeKind::Inside);
+    }
+    let mut picked = None;
+    for (k, (icon, tip)) in items.iter().enumerate() {
+        let r = Rect::from_min_size(rect.min + vec2(2.0 + k as f32 * seg.x, 2.0), vec2(seg.x, seg.y - 4.0));
+        let resp = ui.interact(r, ui.scope_id().with(("seg", *tip)), Sense::click());
+        let on = k == selected;
+        if device {
+            let lit = ui.ctx().animate_bool_with_time(resp.id.with("l"), on, 0.15);
+            ui.painter().add(crate::kit::key_shape(r.expand2(vec2(-1.0, 1.0)), resp.is_pointer_button_down_on(), f32::from(resp.hovered()), lit));
+        } else if on {
+            ui.painter().rect_filled(r.shrink2(vec2(1.0, 0.0)), 4.0, theme::soft(true));
+        }
+        let color = if on && device { theme::gold() } else if on || resp.hovered() { theme::text() } else { theme::muted() };
+        paint(ui.painter(), r.shrink2(vec2(8.0, 5.0)), *icon, color);
+        if resp.on_hover_text(*tip).clicked() && !on {
+            picked = Some(k);
+        }
+    }
+    picked
+}
+
 pub fn small(ui: &mut egui::Ui, icon: Icon, color: Color32, tip: &str) -> bool {
     let (rect, resp) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::click());
-    let c = if resp.hovered() { theme::gold_bright() } else { color };
+    let c = if resp.hovered() { theme::text() } else { color };
     paint(ui.painter(), rect.shrink(3.0), icon, c);
     resp.on_hover_text(tip).clicked()
 }

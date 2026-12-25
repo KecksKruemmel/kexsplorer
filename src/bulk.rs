@@ -1,6 +1,8 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
+use crate::kit::sprache::tr;
+
 pub struct Rule {
     pub find: String,
     pub replace: String,
@@ -41,11 +43,11 @@ pub fn plan(files: &[(PathBuf, String)], rule: &Rule) -> Vec<Planned> {
             let to = format!("{}{ext}", base.trim());
             let key = to.to_lowercase();
             let problem = if base.trim().is_empty() || to.contains(['\\', '/', ':', '*', '?', '"', '<', '>', '|']) {
-                Some("Ungültiger Name")
+                Some(tr("Ungültiger Name"))
             } else if !seen.insert(key.clone()) {
-                Some("Doppelt")
+                Some(tr("Doppelt"))
             } else if key != lower_name(path) && !moving.contains(&key) && path.with_file_name(&to).exists() {
-                Some("Existiert schon")
+                Some(tr("Existiert schon"))
             } else {
                 None
             };
@@ -54,9 +56,9 @@ pub fn plan(files: &[(PathBuf, String)], rule: &Rule) -> Vec<Planned> {
         .collect()
 }
 
-pub fn apply(planned: &[Planned]) -> Result<usize, String> {
+pub fn apply(planned: &[Planned]) -> (crate::undo::Pairs, Option<String>) {
     if planned.iter().any(|p| p.problem.is_some()) {
-        return Err("Bitte zuerst die markierten Namen korrigieren".into());
+        return (Vec::new(), Some(tr("Bitte zuerst die markierten Namen korrigieren").into()));
     }
     let changes: Vec<&Planned> = planned.iter().filter(|p| file_name(&p.from) != p.to).collect();
     let mut temps = Vec::new();
@@ -66,21 +68,23 @@ pub fn apply(planned: &[Planned]) -> Result<usize, String> {
             for (orig, t) in temps.iter().rev() {
                 let _ = std::fs::rename(t, orig);
             }
-            return Err(format!("{}: {e}", file_name(&p.from)));
+            return (Vec::new(), Some(format!("{}: {e}", file_name(&p.from))));
         }
         temps.push((p.from.clone(), tmp));
     }
     let mut failed = None;
+    let mut done = Vec::new();
     for ((orig, tmp), p) in temps.iter().zip(&changes) {
-        if let Err(e) = std::fs::rename(tmp, p.from.with_file_name(&p.to)) {
-            let _ = std::fs::rename(tmp, orig);
-            failed.get_or_insert(format!("{}: {e}", p.to));
+        let target = p.from.with_file_name(&p.to);
+        match std::fs::rename(tmp, &target) {
+            Ok(()) => done.push((target, orig.clone())),
+            Err(e) => {
+                let _ = std::fs::rename(tmp, orig);
+                failed.get_or_insert(format!("{}: {e}", p.to));
+            }
         }
     }
-    match failed {
-        Some(e) => Err(e),
-        None => Ok(changes.len()),
-    }
+    (done, failed)
 }
 
 fn split(name: &str, is_dir: bool) -> (&str, &str) {
@@ -127,7 +131,7 @@ mod tests {
         let p = plan(&files, &rule);
         assert!(p[0].problem.is_none());
         assert_eq!(p[1].problem, Some("Doppelt"));
-        assert!(apply(&p).is_err());
+        assert!(apply(&p).1.is_some());
     }
 
     #[test]
@@ -139,7 +143,7 @@ mod tests {
             Planned { from: d.join("a.txt"), to: "b.txt".into(), problem: None },
             Planned { from: d.join("b.txt"), to: "a.txt".into(), problem: None },
         ];
-        assert_eq!(apply(&p), Ok(2));
+        assert_eq!(apply(&p).0.len(), 2);
         assert_eq!(std::fs::read_to_string(d.join("a.txt")).unwrap(), "B");
         assert_eq!(std::fs::read_to_string(d.join("b.txt")).unwrap(), "A");
         let _ = std::fs::remove_dir_all(d);

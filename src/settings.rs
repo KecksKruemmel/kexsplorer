@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 
 use crate::fsops::data_dir;
+use crate::theme::THEMES;
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum ViewMode {
@@ -9,6 +10,8 @@ pub enum ViewMode {
     Map,
 }
 
+const RETRO: usize = 5;
+
 pub struct Settings {
     pub view: ViewMode,
     pub show_hidden: bool,
@@ -16,26 +19,36 @@ pub struct Settings {
     pub favorites: Vec<PathBuf>,
     pub recent: Vec<PathBuf>,
     pub theme: usize,
+    pub other: usize,
     pub folder_sizes: bool,
     pub update_check: bool,
     pub onedrive: bool,
+    pub font: usize,
+    pub language: String,
     pub frozen: bool,
 }
 
 impl Settings {
-    pub fn load() -> Settings {
-        let mut s = Settings {
+    fn blank() -> Settings {
+        Settings {
             view: ViewMode::List,
             show_hidden: false,
             preview: true,
             favorites: Vec::new(),
             recent: Vec::new(),
             theme: 0,
+            other: RETRO,
             folder_sizes: true,
             update_check: false,
             onedrive: true,
+            font: 0,
+            language: "auto".into(),
             frozen: false,
-        };
+        }
+    }
+
+    pub fn load() -> Settings {
+        let mut s = Settings::blank();
         let Ok(text) = std::fs::read_to_string(data_dir().join("settings.txt")) else {
             return s;
         };
@@ -48,13 +61,24 @@ impl Settings {
                 "fav" => s.favorites.push(PathBuf::from(value)),
                 "recent" => s.recent.push(PathBuf::from(value)),
                 "theme" => s.theme = value.parse().unwrap_or(0),
+                "other" => s.other = value.parse().unwrap_or(RETRO),
                 "folder_sizes" => s.folder_sizes = value == "1",
                 "update_check" => s.update_check = value == "1",
                 "onedrive" => s.onedrive = value == "1",
+                "lang" => s.language = value.into(),
+                "font" => s.font = value.parse().unwrap_or(0),
                 _ => {}
             }
         }
         s
+    }
+
+    pub fn swap_look(&mut self) {
+        let device = |i: usize| THEMES.get(i).is_some_and(|t| t.is_device());
+        let retro = device(self.theme);
+        let fits = self.other < THEMES.len() && device(self.other) != retro;
+        let next = if fits { self.other } else if retro { 0 } else { RETRO };
+        self.other = std::mem::replace(&mut self.theme, next);
     }
 
     pub fn save(&self) {
@@ -66,9 +90,12 @@ impl Settings {
             format!("hidden={}", u8::from(self.show_hidden)),
             format!("preview={}", u8::from(self.preview)),
             format!("theme={}", self.theme),
+            format!("other={}", self.other),
             format!("folder_sizes={}", u8::from(self.folder_sizes)),
             format!("update_check={}", u8::from(self.update_check)),
             format!("onedrive={}", u8::from(self.onedrive)),
+            format!("font={}", self.font),
+            format!("lang={}", self.language),
         ];
         out.extend(self.favorites.iter().map(|p| format!("fav={}", p.display())));
         out.extend(self.recent.iter().map(|p| format!("recent={}", p.display())));
@@ -81,5 +108,27 @@ impl Settings {
         self.recent.retain(|p| p != path);
         self.recent.insert(0, path.clone());
         self.recent.truncate(15);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn look_switch_keeps_both_choices() {
+        let mut s = Settings::blank();
+        assert_eq!(s.theme, 0);
+        s.theme = 2;
+        s.swap_look();
+        assert_eq!(s.theme, RETRO);
+        s.theme = 8;
+        s.swap_look();
+        assert_eq!(s.theme, 2);
+        s.swap_look();
+        assert_eq!(s.theme, 8);
+        s.other = 99;
+        s.swap_look();
+        assert_eq!(s.theme, 0);
     }
 }

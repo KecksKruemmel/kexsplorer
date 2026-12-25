@@ -2,6 +2,8 @@ use std::ffi::OsStr;
 use std::os::windows::ffi::OsStrExt;
 use std::path::Path;
 
+use crate::kit::sprache::tr;
+
 use windows_sys::Win32::System::Registry::{
     HKEY, HKEY_CURRENT_USER, KEY_READ, KEY_WRITE, REG_OPTION_NON_VOLATILE, REG_SZ, RRF_RT_REG_SZ,
     RegCloseKey, RegCreateKeyExW, RegDeleteTreeW, RegDeleteValueW, RegGetValueW, RegOpenKeyExW,
@@ -22,7 +24,7 @@ pub fn enable(exe: &Path) {
     let exe = exe.display().to_string();
     for shell in SHELLS {
         let verb = format!("{shell}\\{VERB}");
-        set_str(&verb, "", "Mit Kexplorer öffnen");
+        set_str(&verb, "", tr("Mit Kexplorer öffnen"));
         set_str(&verb, "Icon", &exe);
         set_str(&format!("{verb}\\command"), "", &format!("\"{exe}\" \"%1\""));
         set_str(shell, "", VERB);

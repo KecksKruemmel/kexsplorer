@@ -4,6 +4,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use crate::fsops::Item;
+use crate::kit::sprache::tr;
+use crate::kit::sprache::tf;
 
 const EXTS: [&str; 11] = ["zip", "7z", "rar", "tar", "gz", "tgz", "bz2", "xz", "tbz2", "txz", "cab"];
 const NO_WINDOW: u32 = 0x0800_0000;
@@ -38,11 +40,11 @@ fn tar() -> Command {
 }
 
 fn run(cmd: &mut Command) -> Result<Vec<u8>, String> {
-    let out = cmd.output().map_err(|e| format!("tar.exe nicht gefunden: {e}"))?;
+    let out = cmd.output().map_err(|e| tf!("tar.exe nicht gefunden: {e}"; e))?;
     if out.status.success() {
         Ok(out.stdout)
     } else {
-        Err(String::from_utf8_lossy(&out.stderr).lines().next().unwrap_or("Archiv-Fehler").to_string())
+        Err(String::from_utf8_lossy(&out.stderr).lines().next().unwrap_or(tr("Archiv-Fehler")).to_string())
     }
 }
 
@@ -109,7 +111,7 @@ pub fn extract(archive: &Path, dest: &Path, members: &[String]) -> Result<(), St
 }
 
 pub fn extract_temp(path: &Path) -> Result<PathBuf, String> {
-    let (archive, inner) = split(path).ok_or("Kein Archiv")?;
+    let (archive, inner) = split(path).ok_or(tr("Kein Archiv"))?;
     let mut h: u64 = 1469598103934665603;
     for b in archive.to_string_lossy().bytes() {
         h = (h ^ b as u64).wrapping_mul(1099511628211);

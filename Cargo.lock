@@ -869,6 +869,7 @@ version = "0.4.0"
 dependencies = [
  "eframe",
  "embed-resource",
+ "png",
  "raw-window-handle",
  "windows",
  "windows-sys 0.101.0",
@@ -880,6 +881,7 @@ version = "0.4.0"
 dependencies = [
  "eframe",
  "embed-resource",
+ "png",
  "windows",
  "windows-sys 0.101.0",
 ]

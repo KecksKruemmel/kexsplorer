@@ -5,6 +5,8 @@ use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use crate::kit::sprache::{code, tr};
+
 use windows_sys::Win32::Foundation::{FILETIME, SYSTEMTIME};
 use windows_sys::Win32::Storage::FileSystem::{
     GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDrives, GetVolumeInformationW,
@@ -129,10 +131,10 @@ fn drive_info(root: &Path, kind: u32) -> DriveInfo {
     let mut label = String::from_utf16_lossy(&label[..end]);
     if label.is_empty() {
         label = match kind {
-            DRIVE_FIXED => "Lokaler Datenträger",
-            DRIVE_REMOTE => "Netzlaufwerk",
-            DRIVE_REMOVABLE => "Wechseldatenträger",
-            _ => "Laufwerk",
+            DRIVE_FIXED => tr("Lokaler Datenträger"),
+            DRIVE_REMOTE => tr("Netzlaufwerk"),
+            DRIVE_REMOVABLE => tr("Wechseldatenträger"),
+            _ => tr("Laufwerk"),
         }
         .into();
     }
@@ -240,10 +242,10 @@ pub fn background_priority() {
 }
 
 pub fn new_folder(dir: &Path) -> std::io::Result<PathBuf> {
-    let mut candidate = dir.join("Neuer Ordner");
+    let mut candidate = dir.join(tr("Neuer Ordner"));
     let mut n = 2;
     while candidate.exists() {
-        candidate = dir.join(format!("Neuer Ordner ({n})"));
+        candidate = dir.join(format!("{} ({n})", tr("Neuer Ordner")));
         n += 1;
     }
     std::fs::create_dir(&candidate)?;
@@ -255,14 +257,14 @@ pub fn rename(path: &Path, new_name: &str) -> std::io::Result<PathBuf> {
     if new_name.is_empty() || new_name.contains(['\\', '/', ':', '*', '?', '"', '<', '>', '|']) {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
-            "Ungültiger Name",
+            tr("Ungültiger Name"),
         ));
     }
     let target = path.with_file_name(new_name);
     if target.exists() && !target.as_os_str().eq_ignore_ascii_case(path.as_os_str()) {
         return Err(std::io::Error::new(
             std::io::ErrorKind::AlreadyExists,
-            "Name existiert bereits",
+            tr("Name existiert bereits"),
         ));
     }
     std::fs::rename(path, &target)?;
@@ -280,7 +282,7 @@ pub fn format_size(bytes: u64) -> String {
     if u == 0 {
         format!("{bytes} B")
     } else {
-        format!("{v:.1} {}", UNITS[u]).replace('.', ",")
+        format!("{v:.1} {}", UNITS[u]).replace('.', if code() == "en" { "." } else { "," })
     }
 }
 
@@ -325,13 +327,13 @@ pub fn extension(name: &str) -> String {
 
 pub fn type_label(item: &Item) -> String {
     if item.drive.is_some() {
-        return "Laufwerk".into();
+        return tr("Laufwerk").into();
     }
     if item.is_dir {
-        return "Ordner".into();
+        return tr("Ordner").into();
     }
     match extension(&item.name) {
-        e if e.is_empty() => "Datei".into(),
+        e if e.is_empty() => tr("Datei").into(),
         e => e.to_uppercase(),
     }
 }

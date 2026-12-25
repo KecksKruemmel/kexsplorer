@@ -199,7 +199,7 @@ impl Query {
             if let Some(ext) = lower.strip_prefix("ext:") {
                 q.exts
                     .extend(ext.split(',').filter(|e| !e.is_empty()).map(|e| format!(".{}", e.trim_start_matches('.'))));
-            } else if lower == "ordner:" || lower == "typ:ordner" {
+            } else if ["ordner:", "typ:ordner", "folder:", "type:folder"].contains(&lower.as_str()) {
                 q.only_dirs = true;
             } else {
                 q.terms.push(lower);

@@ -1,0 +1,237 @@
+Deutsch|English|Français|Español|Polski|Türkçe
+Dunkel|Dark|Sombre|Oscuro|Ciemny|Koyu
+Hell|Light|Clair|Claro|Jasny|Açık
+Keks|Cookie|Cookie|Galleta|Ciastko|Kurabiye
+Minze|Mint|Menthe|Menta|Mięta|Nane
+Himbeere|Raspberry|Framboise|Frambuesa|Malina|Ahududu
+Aussehen|Appearance|Apparence|Apariencia|Wygląd|Görünüm
+Stil|Style|Style|Estilo|Styl|Stil
+Theme|Theme|Thème|Tema|Motyw|Tema
+Sprache|Language|Langue|Idioma|Język|Dil
+Automatisch|Automatic|Automatique|Automático|Automatycznie|Otomatik
+Automatisch nimmt die Sprache von Windows|Automatic uses your Windows language|Automatique suit la langue de Windows|Automático usa el idioma de Windows|Automatycznie używa języka systemu Windows|Otomatik, Windows dilini kullanır
+Einstellungen|Settings|Paramètres|Ajustes|Ustawienia|Ayarlar
+Minimieren|Minimize|Réduire|Minimizar|Minimalizuj|Simge durumuna küçült
+Schließen|Close|Fermer|Cerrar|Zamknij|Kapat
+Beenden|Quit|Quitter|Salir|Zakończ|Çıkış
+An|On|Activé|Sí|Wł.|Açık
+Aus|Off|Désactivé|No|Wył.|Kapalı
+Ändern|Change|Modifier|Cambiar|Zmień|Değiştir
+Gerät|Device|Appareil|Aparato|Urządzenie|Cihaz
+Silber|Silver|Argent|Plata|Srebro|Gümüş
+Creme|Cream|Crème|Crema|Kremowy|Krem
+Nussbaum|Walnut|Noyer|Nogal|Orzech|Ceviz
+Nachtblau|Night blue|Bleu nuit|Azul noche|Granat|Gece mavisi
+Funkgrün|Radio green|Vert radio|Verde radio|Radiowa zieleń|Telsiz yeşili
+Retro sieht aus wie ein echtes Gerät|Retro looks like a real device|Rétro ressemble à un vrai appareil|Retro parece un aparato de verdad|Retro wygląda jak prawdziwe urządzenie|Retro gerçek bir cihaz gibi görünür
+Im anderen Fenster ist kein Ordner offen|No folder is open in the other pane|Aucun dossier ouvert dans l'autre volet|No hay ninguna carpeta abierta en el otro panel|W drugim panelu nie ma otwartego folderu|Diğer bölmede açık klasör yok
+Fehler: {e}|Error: {e}|Erreur : {e}|Error: {e}|Błąd: {e}|Hata: {e}
+Nichts zum Einfügen|Nothing to paste|Rien à coller|Nada que pegar|Nie ma nic do wklejenia|Yapıştırılacak bir şey yok
+1 Element eingefügt|1 item pasted|1 élément collé|1 elemento pegado|Wklejono 1 element|1 öğe yapıştırıldı
+{} Elemente eingefügt|{} items pasted|{} éléments collés|{} elementos pegados|Wklejone elementy: {}|{} öğe yapıştırıldı
+1 Element kopiert|1 item copied|1 élément copié|1 elemento copiado|Skopiowano 1 element|1 öğe kopyalandı
+{} Elemente kopiert|{} items copied|{} éléments copiés|{} elementos copiados|Skopiowane elementy: {}|{} öğe kopyalandı
+1 Element ausgeschnitten|1 item cut|1 élément coupé|1 elemento cortado|Wycięto 1 element|1 öğe kesildi
+{} Elemente ausgeschnitten|{} items cut|{} éléments coupés|{} elementos cortados|Wycięte elementy: {}|{} öğe kesildi
+Vorgang abgebrochen|Operation canceled|Opération annulée|Operación cancelada|Operacja przerwana|İşlem iptal edildi
+Nichts rückgängig zu machen|Nothing to undo|Rien à annuler|Nada que deshacer|Nie ma czego cofnąć|Geri alınacak bir şey yok
+Rückgängig: 1 Element|Undone: 1 item|Annulé : 1 élément|Deshecho: 1 elemento|Cofnięto: 1 element|Geri alındı: 1 öğe
+Rückgängig: {n} Elemente|Undone: {n} items|Annulé : {n} éléments|Deshecho: {n} elementos|Cofnięte elementy: {n}|Geri alındı: {n} öğe
+Rückgängig fehlgeschlagen: {e}|Undo failed: {e}|Échec de l'annulation : {e}|No se pudo deshacer: {e}|Nie udało się cofnąć: {e}|Geri alınamadı: {e}
+Pfad kopiert|Path copied|Chemin copié|Ruta copiada|Skopiowano ścieżkę|Yol kopyalandı
+In den Papierkorb verschoben|Moved to the Recycle Bin|Déplacé vers la Corbeille|Movido a la Papelera|Przeniesiono do Kosza|Geri Dönüşüm Kutusu'na taşındı
+{} Elemente im Papierkorb|{} items moved to the Recycle Bin|{} éléments dans la Corbeille|{} elementos en la Papelera|Elementy w Koszu: {}|{} öğe Geri Dönüşüm Kutusu'nda
+ZIP wird erstellt…|Creating ZIP…|Création du ZIP…|Creando ZIP…|Tworzenie pliku ZIP…|ZIP oluşturuluyor…
+{} erstellt|{} created|{} créé|{} creado|Utworzono {}|{} oluşturuldu
+Wird entpackt…|Extracting…|Extraction…|Extrayendo…|Rozpakowywanie…|Ayıklanıyor…
+Entpackt nach {}|Extracted to {}|Extrait dans {}|Extraído en {}|Rozpakowano do {}|Şuraya ayıklandı: {}
+Erst einen Ordner öffnen|Open a folder first|Ouvre d'abord un dossier|Abre primero una carpeta|Najpierw otwórz folder|Önce bir klasör aç
+Dieser PC|This PC|Ce PC|Este equipo|Ten komputer|Bu bilgisayar
+Dokumente|Documents|Documents|Documentos|Dokumenty|Belgeler
+Desktop|Desktop|Bureau|Escritorio|Pulpit|Masaüstü
+Downloads|Downloads|Téléchargements|Descargas|Pobrane|İndirilenler
+Bilder|Pictures|Images|Imágenes|Obrazy|Resimler
+Musik|Music|Musique|Música|Muzyka|Müzik
+Videos|Videos|Vidéos|Vídeos|Wideo|Videolar
+Benutzerordner|Home folder|Dossier personnel|Carpeta personal|Folder użytkownika|Kullanıcı klasörü
+tar.exe nicht gefunden: {e}|tar.exe not found: {e}|tar.exe introuvable : {e}|No se encontró tar.exe: {e}|Nie znaleziono tar.exe: {e}|tar.exe bulunamadı: {e}
+Archiv-Fehler|Archive error|Erreur d'archive|Error del archivo comprimido|Błąd archiwum|Arşiv hatası
+Kein Archiv|Not an archive|Pas une archive|No es un archivo comprimido|To nie jest archiwum|Arşiv değil
+Ungültiger Name|Invalid name|Nom non valide|Nombre no válido|Nieprawidłowa nazwa|Geçersiz ad
+Doppelt|Duplicate|En double|Duplicado|Powtórzona|Yinelenen
+Existiert schon|Already exists|Existe déjà|Ya existe|Już istnieje|Zaten var
+Bitte zuerst die markierten Namen korrigieren|Fix the highlighted names first|Corrige d'abord les noms signalés|Corrige primero los nombres marcados|Najpierw popraw zaznaczone nazwy|Önce işaretli adları düzelt
+Mit Kexplorer öffnen|Open with Kexplorer|Ouvrir avec Kexplorer|Abrir con Kexplorer|Otwórz w Kexplorer|Kexplorer ile aç
+Lokaler Datenträger|Local Disk|Disque local|Disco local|Dysk lokalny|Yerel Disk
+Netzlaufwerk|Network drive|Lecteur réseau|Unidad de red|Dysk sieciowy|Ağ sürücüsü
+Wechseldatenträger|Removable drive|Disque amovible|Disco extraíble|Dysk wymienny|Çıkarılabilir disk
+Laufwerk|Drive|Lecteur|Unidad|Dysk|Sürücü
+Neuer Ordner|New folder|Nouveau dossier|Nueva carpeta|Nowy folder|Yeni klasör
+Name existiert bereits|Name already exists|Ce nom existe déjà|El nombre ya existe|Nazwa już istnieje|Bu ad zaten var
+Ordner|Folder|Dossier|Carpeta|Folder|Klasör
+Datei|File|Fichier|Archivo|Plik|Dosya
+{} ist nicht mehr da|{} is gone|{} n'est plus là|{} ya no está|{} już nie istnieje|{} artık yok
+{} existiert schon|{} already exists|{} existe déjà|{} ya existe|{} już istnieje|{} zaten var
+Lila|Purple|Violet|Morado|Fiolet|Mor
+Gold|Gold|Or|Dorado|Złoto|Altın
+Ozean|Ocean|Océan|Océano|Ocean|Okyanus
+Smaragd|Emerald|Émeraude|Esmeralda|Szmaragd|Zümrüt
+Standard|Default|Standard|Estándar|Domyślna|Varsayılan
+Explorer|Explorer|Explorateur|Explorador|Eksplorator|Gezgin
+Ansicht|View|Affichage|Vista|Widok|Görüntüleme
+Suche|Search|Recherche|Búsqueda|Szukanie|Arama
+Über|About|À propos|Acerca de|O programie|Hakkında
+Leertaste schließt   ·   Pfeiltasten blättern|Space closes   ·   Arrow keys browse|Espace pour fermer   ·   Flèches pour parcourir|Espacio cierra   ·   Flechas para navegar|Spacja zamyka   ·   Strzałki przewijają|Boşluk kapatır   ·   Ok tuşları gezinir
+Keine Vorschau|No preview|Aucun aperçu|Sin vista previa|Brak podglądu|Önizleme yok
+Prüfsumme SHA-256|SHA-256 checksum|Somme de contrôle SHA-256|Suma de verificación SHA-256|Suma kontrolna SHA-256|SHA-256 sağlama toplamı
+{} von {}|{} of {}|{} sur {}|{} de {}|{} z {}|{} / {}
+Prüfsumme zum Vergleichen hier einfügen|Paste a checksum here to compare|Colle ici une somme à comparer|Pega aquí una suma para comparar|Wklej tu sumę do porównania|Karşılaştırmak için buraya yapıştır
+Stimmt überein|Match|Identique|Coincide|Zgodna|Eşleşiyor
+Weicht ab|Does not match|Différente|No coincide|Niezgodna|Eşleşmiyor
+Kopieren|Copy|Copier|Copiar|Kopiuj|Kopyala
+Abbrechen|Cancel|Annuler|Cancelar|Anuluj|İptal
+Duplikate|Duplicates|Doublons|Duplicados|Duplikaty|Yinelenenler
+{} Dateien geprüft, vergleiche Inhalte…|{} files checked, comparing contents…|{} fichiers vérifiés, comparaison du contenu…|{} archivos revisados, comparando contenido…|Sprawdzone pliki: {}, porównywanie zawartości…|{} dosya kontrol edildi, içerik karşılaştırılıyor…
+Keine doppelten Dateien ab 1 KB gefunden.|No duplicate files of 1 KB or more found.|Aucun doublon de 1 Ko ou plus.|No hay archivos duplicados de 1 KB o más.|Nie znaleziono duplikatów od 1 KB.|1 KB ve üzeri yinelenen dosya bulunamadı.
+{} Gruppen, {} doppelt belegt|{} groups, {} wasted|{} groupes, {} en double|{} grupos, {} duplicados|Grupy: {}, zajęte podwójnie: {}|{} grup, {} boşa kullanılıyor
+Keine|None|Aucun|Ninguno|Żadne|Hiçbiri
+Alle außer erster|All but the first|Tous sauf le premier|Todos menos el primero|Wszystkie oprócz pierwszego|İlki dışında hepsi
+Im Ordner zeigen|Show in folder|Afficher dans le dossier|Mostrar en la carpeta|Pokaż w folderze|Klasörde göster
+{} in den Papierkorb ({})|Move {} to the Recycle Bin ({})|{} vers la Corbeille ({})|{} a la Papelera ({})|{} do Kosza ({})|{} öğeyi çöpe at ({})
+Von jeder Gruppe muss eine Datei bleiben|One file of each group has to stay|Un fichier par groupe doit rester|Debe quedar un archivo de cada grupo|Z każdej grupy musi zostać jeden plik|Her gruptan bir dosya kalmalı
+{recycled} Duplikate im Papierkorb|{recycled} duplicates moved to the Recycle Bin|{recycled} doublons dans la Corbeille|{recycled} duplicados en la Papelera|Duplikaty w Koszu: {recycled}|{recycled} yinelenen Geri Dönüşüm Kutusu'nda
+Schließen (Esc)|Close (Esc)|Fermer (Échap)|Cerrar (Esc)|Zamknij (Esc)|Kapat (Esc)
+Ordner immer mit Kexplorer öffnen|Always open folders with Kexplorer|Toujours ouvrir les dossiers avec Kexplorer|Abrir siempre las carpetas con Kexplorer|Zawsze otwieraj foldery w Kexplorer|Klasörleri her zaman Kexplorer ile aç
+Kexplorer öffnet jetzt deine Ordner|Kexplorer now opens your folders|Kexplorer ouvre maintenant tes dossiers|Kexplorer ahora abre tus carpetas|Kexplorer otwiera teraz twoje foldery|Klasörlerini artık Kexplorer açıyor
+Windows-Explorer ist wieder Standard|Windows Explorer is the default again|L'Explorateur Windows est de nouveau par défaut|El Explorador de Windows vuelve a ser el predeterminado|Eksplorator Windows jest znów domyślny|Windows Gezgini yeniden varsayılan
+Doppelklick auf Ordner, Win+E und „Ordner öffnen“ aus anderen Programmen landen hier. Ausschalten stellt den Windows-Explorer sofort wieder her. Systemordner wie Papierkorb und Systemsteuerung bleiben beim Explorer.|Double-clicked folders, Win+E and “Open folder” from other programs end up here. Turning this off brings Windows Explorer back right away. System folders such as the Recycle Bin and Control Panel stay with Explorer.|Les doubles clics sur un dossier, Win+E et « Ouvrir le dossier » d'autres programmes arrivent ici. Désactiver rétablit aussitôt l'Explorateur Windows. Les dossiers système comme la Corbeille et le Panneau de configuration restent dans l'Explorateur.|El doble clic en carpetas, Win+E y «Abrir carpeta» de otros programas llegan aquí. Al desactivarlo vuelve enseguida el Explorador de Windows. Las carpetas del sistema, como la Papelera y el Panel de control, siguen en el Explorador.|Dwuklik na folderze, Win+E i „Otwórz folder” z innych programów trafiają tutaj. Wyłączenie od razu przywraca Eksplorator Windows. Foldery systemowe, takie jak Kosz i Panel sterowania, zostają w Eksploratorze.|Klasöre çift tıklama, Win+E ve diğer programlardaki “Klasörü aç” burada açılır. Kapatınca Windows Gezgini hemen geri gelir. Geri Dönüşüm Kutusu ve Denetim Masası gibi sistem klasörleri Gezgin'de kalır.
+Du nutzt gerade die portable Datei. Wenn du sie verschiebst oder löschst, öffnen Ordner nicht mehr. Mit dem Installer bist du auf der sicheren Seite.|You are using the portable file. If you move or delete it, folders will no longer open. The installer keeps you on the safe side.|Tu utilises le fichier portable. Si tu le déplaces ou le supprimes, les dossiers ne s'ouvriront plus. Avec l'installateur, aucun risque.|Estás usando el archivo portátil. Si lo mueves o lo borras, las carpetas dejarán de abrirse. Con el instalador vas sobre seguro.|Używasz wersji przenośnej. Jeśli przeniesiesz lub usuniesz ten plik, foldery przestaną się otwierać. Bezpieczniej użyć instalatora.|Şu anda taşınabilir dosyayı kullanıyorsun. Taşır veya silersen klasörler açılmaz. Yükleyiciyle güvende olursun.
+Versteckte Dateien anzeigen  (Strg+H)|Show hidden files  (Ctrl+H)|Afficher les fichiers cachés  (Ctrl+H)|Mostrar archivos ocultos  (Ctrl+H)|Pokaż ukryte pliki  (Ctrl+H)|Gizli dosyaları göster  (Ctrl+H)
+Vorschau-Leiste  (Alt+P)|Preview pane  (Alt+P)|Volet d'aperçu  (Alt+P)|Panel de vista previa  (Alt+P)|Panel podglądu  (Alt+P)|Önizleme bölmesi  (Alt+P)
+Ordnergrößen in der Liste berechnen|Calculate folder sizes in the list|Calculer la taille des dossiers dans la liste|Calcular el tamaño de las carpetas en la lista|Obliczaj rozmiary folderów na liście|Listede klasör boyutlarını hesapla
+Schrift|Font|Police|Fuente|Czcionka|Yazı tipi
+Segoe UI, Größen und Daten in Mono|Segoe UI, sizes and dates in mono|Segoe UI, tailles et dates en mono|Segoe UI, tamaños y fechas en mono|Segoe UI, rozmiary i daty w mono|Segoe UI, boyut ve tarihler mono
+JetBrains Mono, sonst Consolas|JetBrains Mono, otherwise Consolas|JetBrains Mono, sinon Consolas|JetBrains Mono, si no Consolas|JetBrains Mono, a jeśli brak, Consolas|JetBrains Mono, yoksa Consolas
+Überall Segoe UI|Segoe UI everywhere|Segoe UI partout|Segoe UI en todas partes|Wszędzie Segoe UI|Her yerde Segoe UI
+Schlicht und flach|Plain and flat|Simple et plat|Sencillo y plano|Prosty i płaski|Sade ve düz
+Wie ein echtes Gerät mit Tasten und Schrauben|Like a real device with keys and screws|Comme un vrai appareil avec touches et vis|Como un aparato real con teclas y tornillos|Jak prawdziwe urządzenie z klawiszami i śrubami|Tuşları ve vidaları olan gerçek bir cihaz gibi
+Wird gerade aufgebaut…|Being built…|En cours de création…|Creándose…|Trwa tworzenie…|Oluşturuluyor…
+{} Einträge|{} entries|{} entrées|{} entradas|Wpisy: {}|{} kayıt
+Neu aufbauen|Rebuild|Recréer|Volver a crear|Utwórz ponownie|Yeniden oluştur
+Wird alle 6 Stunden beim Start erneuert, mit niedriger Priorität.|Refreshed at startup every 6 hours, with low priority.|Actualisé au démarrage toutes les 6 heures, en basse priorité.|Se renueva al iniciar cada 6 horas, con prioridad baja.|Odświeżany przy starcie co 6 godzin, z niskim priorytetem.|Başlangıçta 6 saatte bir, düşük öncelikle yenilenir.
+OneDrive einbeziehen|Include OneDrive|Inclure OneDrive|Incluir OneDrive|Uwzględnij OneDrive|OneDrive'ı dahil et
+Aus: OneDrive fehlt in Suche und Seitenleiste. Es werden nur Namen gelesen, nichts heruntergeladen.|Off: OneDrive is left out of search and sidebar. Only names are read, nothing is downloaded.|Désactivé : OneDrive n'apparaît ni dans la recherche ni dans la barre latérale. Seuls les noms sont lus, rien n'est téléchargé.|Desactivado: OneDrive no sale en la búsqueda ni en la barra lateral. Solo se leen nombres, no se descarga nada.|Wyłączone: OneDrive nie pojawia się w wyszukiwaniu ani na pasku bocznym. Czytane są tylko nazwy, nic nie jest pobierane.|Kapalı: OneDrive aramada ve kenar çubuğunda görünmez. Yalnızca adlar okunur, hiçbir şey indirilmez.
+Keine Telemetrie, kein Konto.|No telemetry, no account.|Pas de télémétrie, pas de compte.|Sin telemetría, sin cuenta.|Bez telemetrii, bez konta.|Telemetri yok, hesap yok.
+Datenordner|Data folder|Dossier de données|Carpeta de datos|Folder danych|Veri klasörü
+Beim Start nach neuer Version schauen|Check for a new version at startup|Chercher une nouvelle version au démarrage|Buscar una nueva versión al iniciar|Sprawdzaj nową wersję przy starcie|Başlangıçta yeni sürümü denetle
+Fragt dafür einmal github.com nach der neuesten Version. Sonst baut Kexplorer keine Verbindung auf.|Asks github.com once for the latest version. Otherwise Kexplorer makes no connections.|Demande une fois la dernière version à github.com. Sinon, Kexplorer n'établit aucune connexion.|Pregunta una vez a github.com por la última versión. Aparte de eso, Kexplorer no se conecta a nada.|Pyta raz github.com o najnowszą wersję. Poza tym Kexplorer z niczym się nie łączy.|En son sürümü github.com'a bir kez sorar. Bunun dışında Kexplorer hiçbir bağlantı kurmaz.
+{} Dateien umbenennen|Rename {} files|Renommer {} fichiers|Renombrar {} archivos|Zmień nazwy plików: {}|{} dosyayı yeniden adlandır
+Suchen|Find|Rechercher|Buscar|Znajdź|Bul
+Text im Namen, z. B. IMG_|Text in the name, e.g. IMG_|Texte dans le nom, p. ex. IMG_|Texto en el nombre, p. ej. IMG_|Tekst w nazwie, np. IMG_|Addaki metin, örn. IMG_
+Ersetzen|Replace|Remplacer|Reemplazar|Zamień|Değiştir
+leer lassen zum Entfernen|leave empty to remove|laisser vide pour supprimer|dejar vacío para quitar|zostaw puste, aby usunąć|silmek için boş bırak
+Muster|Pattern|Modèle|Patrón|Wzór|Kalıp
++ Nummer|+ Number|+ Numéro|+ Número|+ Numer|+ Numara
++ Datum|+ Date|+ Date|+ Fecha|+ Data|+ Tarih
+Zurücksetzen|Reset|Réinitialiser|Restablecer|Resetuj|Sıfırla
+Start|Start|Début|Inicio|Początek|Başlangıç
+{name} = bisheriger Name   {n} = laufende Nummer   {date} = Änderungsdatum. Die Endung bleibt.|{name} = current name   {n} = running number   {date} = date modified. The extension stays.|{name} = nom actuel   {n} = numéro   {date} = date de modification. L'extension reste.|{name} = nombre actual   {n} = número   {date} = fecha de modificación. La extensión se mantiene.|{name} = obecna nazwa   {n} = kolejny numer   {date} = data zmiany. Rozszerzenie zostaje.|{name} = şimdiki ad   {n} = sıra numarası   {date} = değiştirme tarihi. Uzantı kalır.
+{problems} Probleme|{problems} problems|{problems} problèmes|{problems} problemas|Problemy: {problems}|{problems} sorun
+{changes} umbenennen|Rename {changes}|Renommer {changes}|Renombrar {changes}|Zmień nazwy: {changes}|{changes} adı değiştir
+{} Dateien umbenannt|{} files renamed|{} fichiers renommés|{} archivos renombrados|Zmienione nazwy: {}|{} dosya yeniden adlandırıldı
+Umbenennen fehlgeschlagen: {e}|Rename failed: {e}|Échec du renommage : {e}|No se pudo renombrar: {e}|Nie udało się zmienić nazwy: {e}|Yeniden adlandırılamadı: {e}
+Ordnergrößen werden berechnet…  {}|Calculating folder sizes…  {}|Calcul de la taille des dossiers…  {}|Calculando el tamaño de las carpetas…  {}|Obliczanie rozmiarów folderów…  {}|Klasör boyutları hesaplanıyor…  {}
+Speicher-Karte|Storage map|Carte du stockage|Mapa de espacio|Mapa miejsca|Depolama haritası
+{}  in {} Einträgen   ·   Klick auf einen Ordner geht hinein|{}  in {} entries   ·   Click a folder to go inside|{}  dans {} entrées   ·   Clique sur un dossier pour y entrer|{}  en {} entradas   ·   Haz clic en una carpeta para entrar|{}, wpisy: {}   ·   Kliknij folder, aby do niego wejść|{}, {} kayıt   ·   Girmek için bir klasöre tıkla
+Hier liegt nichts, das Platz braucht|Nothing here takes up space|Rien ici ne prend de place|Aquí no hay nada que ocupe espacio|Nic tu nie zajmuje miejsca|Burada yer kaplayan bir şey yok
+Tab schließen (Strg+W)|Close tab (Ctrl+W)|Fermer l'onglet (Ctrl+W)|Cerrar pestaña (Ctrl+W)|Zamknij kartę (Ctrl+W)|Sekmeyi kapat (Ctrl+W)
+Neuer Tab (Strg+T)|New tab (Ctrl+T)|Nouvel onglet (Ctrl+T)|Nueva pestaña (Ctrl+T)|Nowa karta (Ctrl+T)|Yeni sekme (Ctrl+T)
+Neue Version auf GitHub ansehen|See the new version on GitHub|Voir la nouvelle version sur GitHub|Ver la nueva versión en GitHub|Zobacz nową wersję na GitHubie|Yeni sürümü GitHub'da gör
+Zurück (Alt+←)|Back (Alt+←)|Retour (Alt+←)|Atrás (Alt+←)|Wstecz (Alt+←)|Geri (Alt+←)
+Vor (Alt+→)|Forward (Alt+→)|Suivant (Alt+→)|Adelante (Alt+→)|Dalej (Alt+→)|İleri (Alt+→)
+Hoch (Alt+↑)|Up (Alt+↑)|Dossier parent (Alt+↑)|Subir (Alt+↑)|W górę (Alt+↑)|Yukarı (Alt+↑)
+Neu laden (F5)|Reload (F5)|Actualiser (F5)|Actualizar (F5)|Odśwież (F5)|Yenile (F5)
+Liste (Strg+1)|List (Ctrl+1)|Liste (Ctrl+1)|Lista (Ctrl+1)|Lista (Ctrl+1)|Liste (Ctrl+1)
+Kacheln (Strg+2)|Tiles (Ctrl+2)|Mosaïques (Ctrl+2)|Mosaicos (Ctrl+2)|Kafelki (Ctrl+2)|Döşemeler (Ctrl+2)
+Speicher-Karte (Strg+3)|Storage map (Ctrl+3)|Carte du stockage (Ctrl+3)|Mapa de espacio (Ctrl+3)|Mapa miejsca (Ctrl+3)|Depolama haritası (Ctrl+3)
+Zwei Ordner nebeneinander (Strg+D)|Two folders side by side (Ctrl+D)|Deux dossiers côte à côte (Ctrl+D)|Dos carpetas lado a lado (Ctrl+D)|Dwa foldery obok siebie (Ctrl+D)|İki klasör yan yana (Ctrl+D)
+Vorschau (Alt+P)|Preview (Alt+P)|Aperçu (Alt+P)|Vista previa (Alt+P)|Podgląd (Alt+P)|Önizleme (Alt+P)
+Pfad oder \\server\freigabe|Path or \\server\share|Chemin ou \\serveur\partage|Ruta o \\servidor\recurso|Ścieżka lub \\serwer\udział|Yol veya \\sunucu\paylaşım
+In diesem Ordner suchen|Search in this folder|Rechercher dans ce dossier|Buscar en esta carpeta|Szukaj w tym folderze|Bu klasörde ara
+Überall suchen  (Strg+F)|Search everywhere  (Ctrl+F)|Rechercher partout  (Ctrl+F)|Buscar en todo  (Ctrl+F)|Szukaj wszędzie  (Ctrl+F)|Her yerde ara  (Ctrl+F)
+Sucht nur im aktuellen Ordner|Searches only the current folder|Recherche seulement dans le dossier actuel|Busca solo en la carpeta actual|Szuka tylko w bieżącym folderze|Yalnızca bu klasörde arar
+Sucht auf allen Laufwerken|Searches all drives|Recherche sur tous les lecteurs|Busca en todas las unidades|Szuka na wszystkich dyskach|Tüm sürücülerde arar
+Orte|Places|Emplacements|Lugares|Miejsca|Konumlar
+Laufwerke|Drives|Lecteurs|Unidades|Dyski|Sürücüler
+Favoriten|Favorites|Favoris|Favoritos|Ulubione|Sık kullanılanlar
+Rechtsklick auf einen Ordner,\ndann „Zu Favoriten“|Right-click a folder,\nthen “Add to favorites”|Clic droit sur un dossier,\npuis « Ajouter aux favoris »|Clic derecho en una carpeta,\nluego «Añadir a favoritos»|Kliknij folder prawym,\npotem „Do ulubionych”|Klasöre sağ tıkla,\nsonra “Sık kullanılanlara ekle”
+Aus Favoriten entfernen|Remove from favorites|Retirer des favoris|Quitar de favoritos|Usuń z ulubionych|Sık kullanılanlardan çıkar
+Zu Favoriten|Add to favorites|Ajouter aux favoris|Añadir a favoritos|Do ulubionych|Sık kullanılanlara ekle
+Zuletzt|Recent|Récents|Recientes|Ostatnie|Son açılanlar
+{} Treffer|{} results|{} résultats|{} resultados|Wyniki: {}|{} sonuç
+beste {} angezeigt|best {} shown|les {} meilleurs affichés|se muestran los {} mejores|pokazano najlepsze: {}|en iyi {} gösteriliyor
+Element|item|élément|elemento|elem.|öğe
+Elemente|items|éléments|elementos|elem.|öğe
+{} ausgewählt|{} selected|{} sélectionnés|{} seleccionados|zaznaczone: {}|{} seçili
+sauber|clean|propre|limpio|bez zmian|temiz
+Änderung|change|modification|cambio|zm.|değişiklik
+Änderungen|changes|modifications|cambios|zm.|değişiklik
+{} im Index · wird aktualisiert|{} in index · updating|{} dans l'index · mise à jour|{} en el índice · actualizando|{} w indeksie · aktualizacja|dizinde {} · güncelleniyor
+Index wird aufgebaut · {}|Building index · {}|Création de l'index · {}|Creando índice · {}|Tworzenie indeksu · {}|Dizin oluşturuluyor · {}
+Index neu|Rebuild index|Recréer l'index|Rehacer índice|Odśwież indeks|Dizini yenile
+Alle festen Laufwerke neu einlesen|Read all fixed drives again|Relire tous les disques fixes|Volver a leer todas las unidades fijas|Wczytaj ponownie wszystkie dyski stałe|Tüm sabit sürücüleri yeniden oku
+{} im Index|{} in index|{} dans l'index|{} en el índice|{} w indeksie|dizinde {}
+Versteckte|Hidden|Cachés|Ocultos|Ukryte|Gizli
+Strg+H|Ctrl+H|Ctrl+H|Ctrl+H|Ctrl+H|Ctrl+H
+Name|Name|Nom|Nombre|Nazwa|Ad
+Geändert|Modified|Modifié|Modificado|Zmieniono|Değiştirme
+Typ|Type|Type|Tipo|Typ|Tür
+Größe|Size|Taille|Tamaño|Rozmiar|Boyut
+Ort|Location|Emplacement|Ubicación|Miejsce|Konum
+Lade…|Loading…|Chargement…|Cargando…|Wczytywanie…|Yükleniyor…
+Ordner nicht lesbar\n{err}|Folder can't be read\n{err}|Dossier illisible\n{err}|No se puede leer la carpeta\n{err}|Nie można odczytać folderu\n{err}|Klasör okunamıyor\n{err}
+Dieser Ordner ist leer|This folder is empty|Ce dossier est vide|Esta carpeta está vacía|Ten folder jest pusty|Bu klasör boş
+Neuer Ordner     Strg+Umschalt+N|New folder     Ctrl+Shift+N|Nouveau dossier     Ctrl+Maj+N|Nueva carpeta     Ctrl+Mayús+N|Nowy folder     Ctrl+Shift+N|Yeni klasör     Ctrl+Shift+N
+Einfügen     Strg+V|Paste     Ctrl+V|Coller     Ctrl+V|Pegar     Ctrl+V|Wklej     Ctrl+V|Yapıştır     Ctrl+V
+Duplikate hier suchen|Find duplicates here|Chercher les doublons ici|Buscar duplicados aquí|Szukaj tu duplikatów|Burada yinelenenleri bul
+Terminal hier|Terminal here|Terminal ici|Terminal aquí|Terminal tutaj|Burada terminal aç
+Im Windows-Explorer öffnen|Open in Windows Explorer|Ouvrir dans l'Explorateur Windows|Abrir en el Explorador de Windows|Otwórz w Eksploratorze Windows|Windows Gezgini'nde aç
+Eigenschaften|Properties|Propriétés|Propiedades|Właściwości|Özellikler
+{} frei von {}|{} free of {}|{} libres sur {}|{} libres de {}|{} wolne z {}|{} boş, toplam {}
+In neuem Tab öffnen|Open in new tab|Ouvrir dans un nouvel onglet|Abrir en pestaña nueva|Otwórz w nowej karcie|Yeni sekmede aç
+Tastenkürzel|Keyboard shortcuts|Raccourcis clavier|Atajos de teclado|Skróty klawiszowe|Klavye kısayolları
+Strg+F|Ctrl+F|Ctrl+F|Ctrl+F|Ctrl+F|Ctrl+F
+Strg+P|Ctrl+P|Ctrl+P|Ctrl+P|Ctrl+P|Ctrl+P
+Strg+2|Ctrl+2|Ctrl+2|Ctrl+2|Ctrl+2|Ctrl+2
+ext:png typ:ordner|ext:png type:folder|ext:png type:folder|ext:png type:folder|ext:png type:folder|ext:png type:folder
+Sofort-Suche über alle Laufwerke|Instant search across all drives|Recherche instantanée sur tous les lecteurs|Búsqueda instantánea en todas las unidades|Szybkie szukanie na wszystkich dyskach|Tüm sürücülerde anında arama
+Zu jedem Ordner springen|Jump to any folder|Aller à n'importe quel dossier|Saltar a cualquier carpeta|Skok do dowolnego folderu|Herhangi bir klasöre atla
+Filter in der Suche|Search filters|Filtres de recherche|Filtros de búsqueda|Filtry wyszukiwania|Arama filtreleri
+Kachelansicht mit Vorschaubildern|Tile view with thumbnails|Mosaïque avec miniatures|Mosaicos con miniaturas|Kafelki z miniaturami|Küçük resimli döşeme görünümü
+Index wird beim ersten Start aufgebaut…|Building the index on first start…|Création de l'index au premier démarrage…|Creando el índice en el primer inicio…|Tworzenie indeksu przy pierwszym uruchomieniu…|İlk açılışta dizin oluşturuluyor…
+Nichts gefunden|Nothing found|Rien trouvé|No se encontró nada|Nic nie znaleziono|Hiçbir şey bulunamadı
+Hier ablegen zum Kopieren  ·  Umschalt = Verschieben|Drop here to copy  ·  Shift = move|Dépose ici pour copier  ·  Maj = déplacer|Suelta aquí para copiar  ·  Mayús = mover|Upuść tutaj, aby skopiować  ·  Shift = przenieś|Kopyalamak için buraya bırak  ·  Shift = taşı
+Ordner, Favorit oder Ort…|Folder, favorite or place…|Dossier, favori ou emplacement…|Carpeta, favorito o lugar…|Folder, ulubione lub miejsce…|Klasör, sık kullanılan veya konum…
+Keine Treffer|No results|Aucun résultat|Sin resultados|Brak wyników|Sonuç yok
+Umbenennen|Rename|Renommer|Cambiar nombre|Zmień nazwę|Yeniden adlandır
+Öffnen|Open|Ouvrir|Abrir|Otwórz|Aç
+Öffnen mit…|Open with…|Ouvrir avec…|Abrir con…|Otwórz za pomocą…|Birlikte aç…
+Kopieren{suffix}     Strg+C|Copy{suffix}     Ctrl+C|Copier{suffix}     Ctrl+C|Copiar{suffix}     Ctrl+C|Kopiuj{suffix}     Ctrl+C|Kopyala{suffix}     Ctrl+C
+Ausschneiden{suffix}     Strg+X|Cut{suffix}     Ctrl+X|Couper{suffix}     Ctrl+X|Cortar{suffix}     Ctrl+X|Wytnij{suffix}     Ctrl+X|Kes{suffix}     Ctrl+X
+Hier einfügen|Paste here|Coller ici|Pegar aquí|Wklej tutaj|Buraya yapıştır
+Pfad kopieren|Copy path|Copier le chemin|Copiar ruta|Kopiuj ścieżkę|Yolu kopyala
+Hier entpacken|Extract here|Extraire ici|Extraer aquí|Rozpakuj tutaj|Buraya ayıkla
+In eigenen Ordner entpacken|Extract to its own folder|Extraire dans un dossier|Extraer en su propia carpeta|Rozpakuj do osobnego folderu|Kendi klasörüne ayıkla
+Als ZIP packen{suffix}|Pack as ZIP{suffix}|Compresser en ZIP{suffix}|Comprimir en ZIP{suffix}|Spakuj do ZIP{suffix}|ZIP olarak paketle{suffix}
+Massen-Umbenennen{suffix}     F2|Bulk rename{suffix}     F2|Renommer en masse{suffix}     F2|Renombrar en lote{suffix}     F2|Zmień wiele nazw{suffix}     F2|Toplu yeniden adlandır{suffix}     F2
+Prüfsumme (SHA-256)|Checksum (SHA-256)|Somme de contrôle (SHA-256)|Suma de verificación (SHA-256)|Suma kontrolna (SHA-256)|Sağlama toplamı (SHA-256)
+Duplikate suchen|Find duplicates|Chercher les doublons|Buscar duplicados|Szukaj duplikatów|Yinelenenleri bul
+Umbenennen     F2|Rename     F2|Renommer     F2|Cambiar nombre     F2|Zmień nazwę     F2|Yeniden adlandır     F2
+In den Papierkorb{suffix}     Entf|Move to Recycle Bin{suffix}     Del|Vers la Corbeille{suffix}     Suppr|A la Papelera{suffix}     Supr|Do Kosza{suffix}     Del|Çöpe at{suffix}     Del
+Im Windows-Explorer zeigen|Show in Windows Explorer|Afficher dans l'Explorateur Windows|Mostrar en el Explorador de Windows|Pokaż w Eksploratorze Windows|Windows Gezgini'nde göster
+Eigenschaften     Alt+Enter|Properties     Alt+Enter|Propriétés     Alt+Entrée|Propiedades     Alt+Intro|Właściwości     Alt+Enter|Özellikler     Alt+Enter
+neu|new|nouveau|nuevo|nowy|yeni
+gelöscht|deleted|supprimé|eliminado|usunięty|silindi
+geändert|changed|modifié|modificado|zmieniony|değişti
+Wiederherstellen|Restore|Restaurer|Restaurar|Przywróć|Geri yükle
+Maximieren|Maximize|Agrandir|Maximizar|Maksymalizuj|Ekranı kapla

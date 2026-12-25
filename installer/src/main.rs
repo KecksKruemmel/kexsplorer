@@ -1,6 +1,10 @@
 #![windows_subsystem = "windows"]
 
 #[allow(dead_code)]
+#[path = "../../src/kit/mod.rs"]
+mod kit;
+
+#[allow(dead_code)]
 #[path = "../../src/theme.rs"]
 #[allow(dead_code)]
 mod theme;
@@ -68,7 +72,7 @@ fn main() -> eframe::Result {
         title,
         options,
         Box::new(move |cc| {
-            theme::apply(&cc.egui_ctx);
+            theme::apply(&cc.egui_ctx, 0);
             Ok(Box::new(Setup {
                 uninstall,
                 stage: Stage::Ask,

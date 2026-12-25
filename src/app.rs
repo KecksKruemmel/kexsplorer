@@ -9,10 +9,13 @@ use eframe::egui::{self, Key, Modifiers, TextureHandle, TextureOptions};
 
 use crate::fsops::{self, Item};
 use crate::icons::Icon;
+use crate::kit::sprache::{self, tr};
 use crate::index::{self, Hit, Index, Query};
 use crate::settings::{Settings, ViewMode};
 use crate::shell::Loader;
 use crate::bulk::Rule;
+use crate::undo;
+use crate::kit::sprache::tf;
 use crate::treemap::Block;
 use crate::{archive, clipboard, theme};
 
@@ -76,7 +79,7 @@ impl Tab {
 
     pub fn title(&self) -> String {
         match &self.path {
-            None => "Dieser PC".into(),
+            None => tr("Dieser PC").into(),
             Some(p) => display_name(p),
         }
     }
@@ -313,11 +316,12 @@ pub struct Shot {
     wait_index: bool,
     here: bool,
     map: bool,
-    settings: bool,
+    settings: Option<usize>,
     bulk: Option<String>,
     tabs: Vec<PathBuf>,
     split: Option<PathBuf>,
     theme: Option<usize>,
+    lang: Option<String>,
     quick: bool,
     dupes: bool,
     frame: u32,
@@ -336,11 +340,12 @@ impl Shot {
             wait_index: false,
             here: false,
             map: false,
-            settings: false,
+            settings: None,
             bulk: None,
             tabs: Vec::new(),
             split: None,
             theme: None,
+            lang: None,
             quick: false,
             dupes: false,
             frame: 0,
@@ -356,11 +361,12 @@ impl Shot {
                 Some(("wait_index", v)) => shot.wait_index = v == "1",
                 Some(("here", v)) => shot.here = v == "1",
                 Some(("map", v)) => shot.map = v == "1",
-                Some(("settings", v)) => shot.settings = v == "1",
+                Some(("settings", v)) => shot.settings = v.parse().ok(),
                 Some(("bulk", v)) => shot.bulk = Some(v.to_string()),
                 Some(("tabs", v)) => shot.tabs = v.split('|').map(|t| PathBuf::from(t.replace('/', "\\"))).collect(),
                 Some(("split", v)) => shot.split = Some(PathBuf::from(v.replace('/', "\\"))),
                 Some(("theme", v)) => shot.theme = v.parse().ok(),
+                Some(("lang", v)) => shot.lang = Some(v.to_string()),
                 Some(("quick", v)) => shot.quick = v == "1",
                 Some(("dupes", v)) => shot.dupes = v == "1",
                 _ => {}
@@ -397,11 +403,14 @@ pub struct App {
     pub preview: Option<Preview>,
     pub grid_cols: usize,
     typeahead: (String, Instant),
-    ops_tx: Sender<(PathBuf, Vec<PathBuf>, bool)>,
-    ops_rx: Receiver<(PathBuf, Vec<PathBuf>, bool)>,
+    ops_tx: Sender<(PathBuf, Vec<PathBuf>, bool, undo::Pairs)>,
+    ops_rx: Receiver<(PathBuf, Vec<PathBuf>, bool, undo::Pairs)>,
+    undo_stack: Vec<undo::Pairs>,
+    undo_rx: Option<Receiver<Result<usize, String>>>,
     shot: Option<Shot>,
     styled: bool,
     pub settings_open: bool,
+    pub settings_page: usize,
     pub explorer_on: bool,
     pub update: Option<String>,
     pub quick: bool,
@@ -421,8 +430,9 @@ pub struct App {
 impl App {
     pub fn new(cc: &eframe::CreationContext<'_>, start: Option<PathBuf>, shot: Option<Shot>) -> App {
         let settings = Settings::load();
+        sprache::set(shot.as_ref().and_then(|s| s.lang.as_deref()).unwrap_or(&settings.language));
         theme::set(settings.theme);
-        theme::apply(&cc.egui_ctx);
+        theme::apply(&cc.egui_ctx, settings.font);
         let places = known_places(settings.onedrive);
         let (search_tx, search_rx) = channel();
         let (ops_tx, ops_rx) = channel();
@@ -469,9 +479,12 @@ impl App {
             typeahead: (String::new(), Instant::now()),
             ops_tx,
             ops_rx,
+            undo_stack: Vec::new(),
+            undo_rx: None,
             shot,
             styled: false,
             settings_open: false,
+            settings_page: 0,
             explorer_on: crate::explorer::is_enabled(),
             update: None,
             quick: false,
@@ -501,8 +514,10 @@ impl App {
             if shot.map {
                 app.settings.view = ViewMode::Map;
             }
-            app.settings_open = shot.settings;
+            app.settings_open = shot.settings.is_some();
+            app.settings_page = shot.settings.unwrap_or(0);
             if let Some(t) = shot.theme {
+                app.settings.theme = t;
                 theme::set(t);
                 theme::apply_colors(&cc.egui_ctx);
             }
@@ -633,7 +648,7 @@ impl App {
 
     pub fn send_to_other(&mut self, ctx: &egui::Context, cut: bool) {
         let Some(dest) = self.other.as_ref().and_then(|o| o.path.clone()) else {
-            self.notify("Im anderen Fenster ist kein Ordner offen");
+            self.notify(tr("Im anderen Fenster ist kein Ordner offen"));
             return;
         };
         let ps = self.selected_paths();
@@ -705,7 +720,7 @@ impl App {
         let tx = self.jobs_tx.clone();
         let ctx = ctx.clone();
         std::thread::spawn(move || {
-            let msg = work().unwrap_or_else(|e| (None, format!("Fehler: {e}")));
+            let msg = work().unwrap_or_else(|e| (None, tf!("Fehler: {e}"; e)));
             let _ = tx.send(msg);
             ctx.request_repaint();
         });
@@ -984,20 +999,22 @@ impl App {
 
     pub fn paste_into(&mut self, ctx: &egui::Context, dest: PathBuf, files: Option<(Vec<PathBuf>, bool)>) {
         let Some((paths, cut)) = files.or_else(clipboard::get_files) else {
-            self.notify("Nichts zum Einfügen");
+            self.notify(tr("Nichts zum Einfügen"));
             return;
         };
         let tx = self.ops_tx.clone();
         let ctx = ctx.clone();
         std::thread::spawn(move || {
+            let planned = if cut { undo::plan_move(&paths, &dest) } else { Vec::new() };
             let ok = fsops::transfer(&paths, &dest, cut);
-            let _ = tx.send((dest, paths, ok));
+            let _ = tx.send((dest, paths, ok, undo::moved(planned)));
             ctx.request_repaint();
         });
     }
 
     fn poll_ops(&mut self, ctx: &egui::Context) {
-        while let Ok((dest, sources, ok)) = self.ops_rx.try_recv() {
+        while let Ok((dest, sources, ok, moved)) = self.ops_rx.try_recv() {
+            self.remember(moved);
             let parents: HashSet<PathBuf> = sources.iter().filter_map(|p| p.parent().map(Path::to_path_buf)).collect();
             for tab in self.tabs.iter_mut().chain(self.other.as_mut()) {
                 if let Some(p) = &tab.path
@@ -1007,11 +1024,47 @@ impl App {
                 }
             }
             self.notify(if ok {
-                if sources.len() == 1 { "1 Element eingefügt".to_string() } else { format!("{} Elemente eingefügt", sources.len()) }
+                if sources.len() == 1 { tr("1 Element eingefügt").to_string() } else { tf!("{} Elemente eingefügt", sources.len()) }
             } else {
-                "Vorgang abgebrochen".to_string()
+                tr("Vorgang abgebrochen").to_string()
             });
         }
+    }
+
+    pub fn remember(&mut self, step: undo::Pairs) {
+        if !step.is_empty() {
+            self.undo_stack.push(step);
+        }
+    }
+
+    fn undo_last(&mut self, ctx: &egui::Context) {
+        if self.undo_rx.is_some() {
+            return;
+        }
+        let Some(step) = self.undo_stack.pop() else {
+            self.notify(tr("Nichts rückgängig zu machen"));
+            return;
+        };
+        let (tx, rx) = channel();
+        self.undo_rx = Some(rx);
+        let ctx = ctx.clone();
+        std::thread::spawn(move || {
+            let _ = tx.send(undo::revert(&step));
+            ctx.request_repaint();
+        });
+    }
+
+    fn poll_undo(&mut self, ctx: &egui::Context) {
+        let Some(Ok(result)) = self.undo_rx.as_ref().map(Receiver::try_recv) else { return };
+        self.undo_rx = None;
+        for tab in self.tabs.iter_mut().chain(self.other.as_mut()) {
+            tab.reload(ctx);
+        }
+        self.notify(match result {
+            Ok(1) => tr("Rückgängig: 1 Element").to_string(),
+            Ok(n) => tf!("Rückgängig: {n} Elemente"; n),
+            Err(e) => tf!("Rückgängig fehlgeschlagen: {e}"; e),
+        });
     }
 
     pub fn apply(&mut self, ctx: &egui::Context, action: Option<Action>) {
@@ -1038,7 +1091,7 @@ impl App {
             Action::CopyPath(ps) => {
                 let text: Vec<String> = ps.iter().map(|p| p.display().to_string()).collect();
                 ctx.copy_text(text.join("\r\n"));
-                self.notify("Pfad kopiert");
+                self.notify(tr("Pfad kopiert"));
             }
             Action::Rename(p) => {
                 self.dialog = Some(Dialog::Rename {
@@ -1052,7 +1105,7 @@ impl App {
                     return;
                 }
                 if fsops::recycle(&ps) {
-                    self.notify(if ps.len() == 1 { "In den Papierkorb verschoben".to_string() } else { format!("{} Elemente im Papierkorb", ps.len()) });
+                    self.notify(if ps.len() == 1 { tr("In den Papierkorb verschoben").to_string() } else { tf!("{} Elemente im Papierkorb", ps.len()) });
                     self.results.retain(|h| !ps.contains(&h.path));
                     self.tab().reload(ctx);
                 }
@@ -1071,14 +1124,18 @@ impl App {
                             focus: true,
                         });
                     }
-                    Err(e) => self.notify(format!("Fehler: {e}")),
+                    Err(e) => self.notify(tf!("Fehler: {e}"; e)),
                 }
             }
             Action::Terminal(dir) => fsops::open_terminal(&dir),
             Action::Clip(ps, cut) => {
                 if clipboard::set_files(&ps, cut) {
-                    let verb = if cut { "ausgeschnitten" } else { "kopiert" };
-                    self.notify(if ps.len() == 1 { format!("1 Element {verb}") } else { format!("{} Elemente {verb}", ps.len()) });
+                    self.notify(match (ps.len(), cut) {
+                        (1, true) => tr("1 Element ausgeschnitten").to_string(),
+                        (1, false) => tr("1 Element kopiert").to_string(),
+                        (n, true) => tf!("{} Elemente ausgeschnitten", n),
+                        (n, false) => tf!("{} Elemente kopiert", n),
+                    });
                 }
             }
             Action::Paste(dest) => self.paste_into(ctx, dest, None),
@@ -1090,10 +1147,10 @@ impl App {
                 let stem = Path::new(&stem).file_stem().map_or(stem.clone(), |s| s.to_string_lossy().into_owned());
                 let target = archive::free_name(&base, &stem, ".zip");
                 let names: Vec<String> = ps.iter().map(|p| file_name(p)).collect();
-                self.notify("ZIP wird erstellt…");
+                self.notify(tr("ZIP wird erstellt…"));
                 self.job(ctx, move || {
                     archive::create_zip(&target, &base, &names)?;
-                    Ok((Some(base), format!("{} erstellt", file_name(&target))))
+                    Ok((Some(base), tf!("{} erstellt", file_name(&target))))
                 });
             }
             Action::Extract(a, own_folder) => {
@@ -1104,10 +1161,10 @@ impl App {
                 } else {
                     parent.clone()
                 };
-                self.notify("Wird entpackt…");
+                self.notify(tr("Wird entpackt…"));
                 self.job(ctx, move || {
                     archive::extract(&a, &dest, &[])?;
-                    Ok((Some(parent), format!("Entpackt nach {}", display_name(&dest))))
+                    Ok((Some(parent), tf!("Entpackt nach {}", display_name(&dest))))
                 });
             }
             Action::Hash(p) => {
@@ -1242,6 +1299,9 @@ impl App {
             return;
         }
 
+        if pressed(Modifiers::CTRL, Key::Z) {
+            self.undo_last(ctx);
+        }
         if pressed(Modifiers::CTRL, Key::A) && !self.searching() {
             let tab = self.tab();
             tab.selection = tab.view.iter().map(|&i| tab.items[i].path.clone()).collect();
@@ -1392,8 +1452,8 @@ impl App {
             }
         }
         for (label, p) in &self.places {
-            if matches(label, p) {
-                push(crate::icons::for_place(label), label.clone(), p.clone(), &mut entries);
+            if matches(tr(label), p) {
+                push(crate::icons::for_place(label), tr(label).to_string(), p.clone(), &mut entries);
             }
         }
         if !q.is_empty() {
@@ -1417,7 +1477,7 @@ impl App {
             return;
         }
         let Some(dest) = self.cur().path.clone() else {
-            self.notify("Erst einen Ordner öffnen");
+            self.notify(tr("Erst einen Ordner öffnen"));
             return;
         };
         let cut = ctx.input(|i| i.modifiers.shift);
@@ -1501,6 +1561,7 @@ impl eframe::App for App {
         self.poll_search(&ctx);
         self.poll_textures(&ctx);
         self.poll_ops(&ctx);
+        self.poll_undo(&ctx);
         self.poll_jobs(&ctx);
         self.poll_update();
         self.poll_git(&ctx);
@@ -1538,7 +1599,7 @@ fn write_bmp(path: &Path, img: &egui::ColorImage) -> std::io::Result<()> {
 pub fn address_of(path: &Option<PathBuf>) -> String {
     path.as_ref()
         .map(|p| p.display().to_string())
-        .unwrap_or_else(|| "Dieser PC".into())
+        .unwrap_or_else(|| tr("Dieser PC").into())
 }
 
 pub fn resolve_address(text: &str) -> Option<String> {
@@ -1569,7 +1630,11 @@ pub fn thousands(n: usize) -> String {
     let mut out = String::new();
     for (i, c) in s.chars().enumerate() {
         if i > 0 && (s.len() - i) % 3 == 0 {
-            out.push('.');
+            out.push(match sprache::code() {
+                "en" => ',',
+                "fr" | "pl" => '\u{a0}',
+                _ => '.',
+            });
         }
         out.push(c);
     }

@@ -10,6 +10,7 @@ mod git;
 mod hash;
 mod icons;
 mod index;
+mod kit;
 mod settings;
 mod shell;
 mod sizes;
@@ -17,6 +18,7 @@ mod theme;
 mod tools;
 mod treemap;
 mod ui;
+mod undo;
 mod update;
 mod window;
 
@@ -24,6 +26,7 @@ use eframe::egui;
 use std::path::PathBuf;
 
 fn main() -> eframe::Result {
+    kit::sprache::start(include_str!("../assets/sprachen.txt"));
     let start = std::env::args_os().nth(1).map(PathBuf::from);
     let shot = app::Shot::from_env();
     if shot.is_none()
