@@ -28,11 +28,8 @@ fn card() -> egui::Frame {
 
 const PAGES: [(Icon, &str); 5] = [(Icon::Folder, "Explorer"), (Icon::List, "Ansicht"), (Icon::Image, "Aussehen"), (Icon::Search, "Suche"), (Icon::Pc, "Über")];
 
-fn pick(ui: &mut egui::Ui, id: &str, width: f32, at: usize, names: &[&str], tips: &[&str]) -> Option<usize> {
+fn pick(ui: &mut egui::Ui, width: f32, at: usize, names: &[&str], tips: &[&str]) -> Option<usize> {
     let (r, _) = ui.allocate_exact_size(vec2(names.len() as f32 * width, 32.0), Sense::hover());
-    if !theme::device() {
-        return crate::kit::flach::segment(ui, r, id, at, names);
-    }
     let mut hit = None;
     for (i, name) in names.iter().enumerate() {
         let r = egui::Rect::from_min_size(r.min + vec2(i as f32 * width, 1.0), vec2(width - 4.0, 30.0));
@@ -342,15 +339,11 @@ impl App {
             .fixed_size(size)
             .anchor(Align2::CENTER_CENTER, [0.0, 0.0])
             .order(egui::Order::Foreground)
-            .frame(card().fill(if theme::device() { theme::card() } else { theme::panel() }).inner_margin(Margin::ZERO))
+            .frame(card().fill(theme::card()).inner_margin(Margin::ZERO))
             .show(ctx, |ui| {
                 let (all, _) = ui.allocate_exact_size(size, Sense::hover());
                 let split = all.left() + 190.0;
                 let side = egui::Rect::from_min_max(all.min, egui::pos2(split, all.bottom()));
-                if !theme::device() {
-                    let r = theme::R_SURFACE;
-                    ui.painter().rect_filled(side, egui::CornerRadius { nw: r, sw: r, ne: 0, se: 0 }, theme::bg());
-                }
                 ui.painter().vline(split, all.y_range(), Stroke::new(1.0, theme::line()));
                 ui.scope_builder(egui::UiBuilder::new().max_rect(side.shrink2(vec2(10.0, 16.0))), |ui| {
                     ui.spacing_mut().item_spacing.y = 3.0;
@@ -421,7 +414,7 @@ impl App {
                                         ui.label(RichText::new(tr("Schrift")).color(theme::text()));
                                         let tips = [tr("Segoe UI, Größen und Daten in Mono"), tr("JetBrains Mono, sonst Consolas"), tr("Überall Segoe UI")];
                                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                            if let Some(i) = pick(ui, "Schrift", 92.0, self.settings.font, &theme::FONT_MODES.map(tr), &tips) {
+                                            if let Some(i) = pick(ui, 92.0, self.settings.font, &theme::FONT_MODES.map(tr), &tips) {
                                                 self.settings.font = i;
                                                 self.settings.save();
                                                 theme::apply_fonts(ctx, i);
@@ -435,7 +428,7 @@ impl App {
                                     ui.horizontal(|ui| {
                                         ui.label(RichText::new(tr("Stil")).size(13.5).color(theme::text()));
                                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                            if pick(ui, "Stil", 92.0, usize::from(retro), &["Normal", "Retro"], &[tr("Schlicht und flach"), tr("Wie ein echtes Gerät mit Tasten und Schrauben")]).is_some() {
+                                            if pick(ui, 92.0, usize::from(retro), &["Normal", "Retro"], &[tr("Modern, mit Metall und Leuchtrand"), tr("Wie ein echtes Gerät mit Tasten und Schrauben")]).is_some() {
                                                 self.settings.swap_look();
                                                 look_changed = true;
                                             }
@@ -447,7 +440,7 @@ impl App {
                                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                             let at = sprache::LANGS.iter().position(|l| l.0 == self.settings.language).unwrap_or(0);
                                             let tips = sprache::LANGS.map(|l| tr(l.1));
-                                            if let Some(i) = pick(ui, "Sprache", 48.0, at, &["Auto", "DE", "EN", "FR", "ES", "PL", "TR"], &tips) {
+                                            if let Some(i) = pick(ui, 48.0, at, &["Auto", "DE", "EN", "FR", "ES", "PL", "TR"], &tips) {
                                                 self.settings.language = sprache::LANGS[i].0.into();
                                                 sprache::set(&self.settings.language);
                                                 self.settings.save();

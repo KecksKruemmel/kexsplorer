@@ -1,10 +1,9 @@
-use eframe::egui::{self, CursorIcon, ResizeDirection, Sense, Stroke, ViewportCommand, vec2};
+use eframe::egui::{self, CursorIcon, ResizeDirection, Sense, ViewportCommand, vec2};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use windows_sys::Win32::Graphics::Dwm::{DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND, DwmSetWindowAttribute};
 
-use crate::icons::{self, Icon};
+use crate::icons::Icon;
 use crate::kit::sprache::tr;
-use crate::theme;
 
 const EDGE: f32 = 5.0;
 
@@ -76,27 +75,13 @@ pub fn caption_buttons(ui: &mut egui::Ui) {
         (Icon::Close, tr("Schließen"), ViewportCommand::Close),
     ];
     for (icon, tip, cmd) in buttons {
-        let (rect, resp) = ui.allocate_exact_size(vec2(if theme::device() { 32.0 } else { 44.0 }, ui.available_height()), Sense::click());
-        let close = icon == Icon::Close;
-        if theme::device() {
-            let part = match icon {
-                Icon::Minimize => "klein",
-                Icon::Close => "zu",
-                _ => "gross",
-            };
-            crate::kit::round_button(ui, ui.painter(), rect.center(), part, resp.hovered());
-            if resp.on_hover_text(tip).clicked() {
-                ctx.send_viewport_cmd(cmd);
-            }
-            continue;
-        }
-        if resp.hovered() {
-            let fill = if close { theme::danger() } else { theme::row_hover() };
-            ui.painter().rect(rect.shrink2(vec2(2.0, 5.0)), theme::R_CONTROL, fill, Stroke::NONE, egui::StrokeKind::Inside);
-        }
-        let color = if resp.hovered() && close { egui::Color32::WHITE } else if resp.hovered() { theme::text() } else { theme::muted() };
-        let size = if close { 26.0 } else { 22.0 };
-        icons::paint(ui.painter(), egui::Rect::from_center_size(rect.center(), egui::Vec2::splat(size)), icon, color);
+        let (rect, resp) = ui.allocate_exact_size(vec2(32.0, ui.available_height()), Sense::click());
+        let part = match icon {
+            Icon::Minimize => "klein",
+            Icon::Close => "zu",
+            _ => "gross",
+        };
+        crate::kit::round_button(ui, ui.painter(), rect.center(), part, resp.hovered());
         if resp.on_hover_text(tip).clicked() {
             ctx.send_viewport_cmd(cmd);
         }

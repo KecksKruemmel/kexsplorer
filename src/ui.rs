@@ -22,54 +22,41 @@ const THUMB: f32 = 96.0;
 impl App {
     pub fn draw(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
-        let device = theme::device();
-        let fill = |c: Color32| if device { Color32::TRANSPARENT } else { c };
-        let side = if device { 32 } else { 10 };
-        if device {
-            let all = ui.max_rect();
-            kit::plate(ui.painter(), all);
-            kit::plate_edge(ui.painter(), all);
-            kit::screws(ui.painter(), all, 15.0);
-        } else {
-            ui.painter().rect_filled(ui.max_rect(), 0.0, theme::bg());
-        }
+        let side = 32;
+        let all = ui.max_rect();
+        kit::plate(ui.painter(), all);
+        kit::plate_edge(ui.painter(), all);
+        kit::screws(ui.painter(), all, 15.0);
         egui::Panel::top("title")
             .show_separator_line(false)
-            .frame(egui::Frame::new().fill(fill(theme::bg())).inner_margin(Margin { left: side, right: if device { 26 } else { 0 }, top: 0, bottom: 0 }))
+            .frame(egui::Frame::new().inner_margin(Margin { left: side, right: 26, top: 0, bottom: 0 }))
             .show(ui, |ui| self.title_bar(ui));
         egui::Panel::top("tools")
             .show_separator_line(false)
-            .frame(egui::Frame::new().fill(fill(theme::bg())).inner_margin(if device { Margin::symmetric(16, 6) } else { Margin { left: 10, right: 10, top: 2, bottom: 8 } }))
+            .frame(egui::Frame::new().inner_margin(Margin::symmetric(16, 6)))
             .show(ui, |ui| self.toolbar(ui));
         egui::Panel::bottom("status")
             .show_separator_line(false)
-            .frame(egui::Frame::new().fill(fill(theme::bg())).inner_margin(Margin::symmetric(if device { 32 } else { 12 }, 5)))
+            .frame(egui::Frame::new().inner_margin(Margin::symmetric(32, 5)))
             .show(ui, |ui| self.status_bar(ui));
         egui::Panel::left("side")
             .resizable(true)
-            .default_size(if device { 200.0 } else { 212.0 })
+            .default_size(200.0)
             .show_separator_line(false)
-            .frame(egui::Frame::new().fill(fill(theme::bg())).inner_margin(Margin { left: if device { 14 } else { 8 }, right: 8, top: 6, bottom: 8 }))
+            .frame(egui::Frame::new().inner_margin(Margin { left: 14, right: 8, top: 6, bottom: 8 }))
             .show(ui, |ui| self.sidebar(ui));
         if self.settings.preview && self.preview.is_some() {
             egui::Panel::right("preview")
                 .resizable(true)
                 .default_size(300.0)
                 .show_separator_line(false)
-                .frame(egui::Frame::new().fill(fill(theme::bg())).inner_margin(Margin::same(14)))
+                .frame(egui::Frame::new().inner_margin(Margin::same(14)))
                 .show(ui, |ui| self.preview_panel(ui));
         }
         egui::CentralPanel::default()
-            .frame(if device {
-                egui::Frame::new().inner_margin(Margin::symmetric(16, 12))
-            } else {
-                let right = if self.settings.preview && self.preview.is_some() { 0 } else { 10 };
-                egui::Frame::new().fill(theme::panel()).stroke(Stroke::new(1.0, theme::line())).corner_radius(theme::R_SURFACE).inner_margin(Margin::symmetric(8, 6)).outer_margin(Margin { left: 0, right, top: 0, bottom: 0 })
-            })
+            .frame(egui::Frame::new().inner_margin(Margin::symmetric(16, 12)))
             .show(ui, |ui| {
-                if device {
-                    kit::well(ui.painter(), ui.max_rect().expand2(vec2(8.0, 8.0)));
-                }
+                kit::well(ui.painter(), ui.max_rect().expand2(vec2(8.0, 8.0)));
                 if self.searching() {
                     self.results_list(ui);
                 } else if self.other.is_some() {
@@ -144,13 +131,10 @@ impl App {
             for i in 0..self.tabs.len() {
                 let active = i == self.current;
                 let title = truncate(&self.tabs[i].title(), 22);
-                let device = theme::device();
-                let fill = if active && !device { theme::soft(true) } else { Color32::TRANSPARENT };
                 let under = ui.painter().add(egui::Shape::Noop);
                 let inner = egui::Frame::new()
-                    .fill(fill)
                     .corner_radius(theme::R_CONTROL)
-                    .inner_margin(if device { Margin { left: 12, right: 6, top: 7, bottom: 7 } } else { Margin { left: 12, right: 8, top: 4, bottom: 4 } })
+                    .inner_margin(Margin { left: 12, right: 6, top: 7, bottom: 7 })
                     .show(ui, |ui| {
                         ui.horizontal(|ui| {
                             let color = if active { theme::text() } else { theme::muted() };
@@ -167,12 +151,8 @@ impl App {
                         });
                     });
                 let resp = inner.response.interact(Sense::click());
-                if theme::device() {
-                    let face = inner.response.rect.shrink2(vec2(1.0, 4.0));
-                    ui.painter().set(under, kit::key_shape(face, resp.is_pointer_button_down_on(), f32::from(resp.hovered()), f32::from(active)));
-                } else if !active && resp.hovered() {
-                    ui.painter().rect_filled(inner.response.rect, theme::R_CONTROL, theme::soft(false));
-                }
+                let face = inner.response.rect.shrink2(vec2(1.0, 4.0));
+                ui.painter().set(under, kit::key_shape(face, resp.is_pointer_button_down_on(), f32::from(resp.hovered()), f32::from(active)));
                 if resp.clicked() {
                     self.current = i;
                 }
@@ -189,7 +169,7 @@ impl App {
                 self.close_tab(i);
             }
             let pill = if self.update.is_some() { 120.0 } else { 0.0 };
-            let rest = ui.available_width() - if theme::device() { 3.0 * 36.0 } else { 3.0 * 44.0 } - 44.0 - pill;
+            let rest = ui.available_width() - 3.0 * 36.0 - 44.0 - pill;
             crate::window::drag_area(ui, rest);
             if let Some(v) = &self.update {
                 let b = egui::Button::new(RichText::new(format!("Update {v}")).size(12.0).strong().color(theme::bg())).fill(theme::gold()).corner_radius(theme::R_CONTROL);
@@ -291,11 +271,10 @@ impl App {
 
         let path = self.cur().path.clone();
         let mut go: Option<Option<PathBuf>> = None;
-        let device = theme::device();
         let under = ui.painter().add(egui::Shape::Noop);
         let frame = egui::Frame::new()
-            .fill(if device { Color32::TRANSPARENT } else { theme::panel() })
-            .stroke(if device { Stroke::NONE } else { Stroke::new(1.0, theme::line()) })
+            .fill(Color32::TRANSPARENT)
+            .stroke(Stroke::NONE)
             .corner_radius(theme::R_CONTROL)
             .inner_margin(Margin::symmetric(6, 2));
         let resp = frame
@@ -333,9 +312,7 @@ impl App {
                 });
             })
             .response;
-        if device {
-            ui.painter().set(under, kit::well_shape(resp.rect));
-        }
+        ui.painter().set(under, kit::well_shape(resp.rect));
         if let Some(target) = go {
             self.navigate(&ctx, target);
         }
@@ -777,12 +754,7 @@ impl App {
                 for item in &items {
                     let Some(info) = &item.drive else { continue };
                     let (rect, r) = ui.allocate_exact_size(vec2(300.0, 84.0), Sense::click());
-                    if theme::device() {
-                        kit::card(ui.painter(), rect, if r.hovered() { theme::card().lerp_to_gamma(Color32::WHITE, 0.08) } else { theme::card() });
-                    } else {
-                        let fill = if r.hovered() { theme::row_hover() } else { theme::card() };
-                        ui.painter().rect(rect, theme::R_SURFACE, fill, Stroke::new(1.0, theme::line()), egui::StrokeKind::Inside);
-                    }
+                    kit::card(ui.painter(), rect, if r.hovered() { theme::card().lerp_to_gamma(Color32::WHITE, 0.08) } else { theme::card() });
                     let icon = self.icon_for(&ctx, &item.path, true);
                     draw_icon(ui.painter(), icon.as_ref(), pos2(rect.left() + 16.0, rect.top() + 30.0), 34.0, true);
                     let name = format!("{} ({})", info.label, item.name.trim_end_matches('\\'));
@@ -790,14 +762,8 @@ impl App {
                     if info.total > 0 {
                         let used = 1.0 - info.free as f32 / info.total as f32;
                         let bar = Rect::from_min_size(pos2(rect.left() + 62.0, rect.top() + 41.0), vec2(rect.width() - 80.0, 6.0));
-                        let fill_color = if used > 0.9 { theme::danger() } else { theme::gold() };
-                        if theme::device() {
-                            let lit = if used > 0.9 { theme::danger() } else { kit::now().accent };
-                            kit::meter(ui.painter(), bar.translate(vec2(2.0, 0.0)), used, lit);
-                        } else {
-                            ui.painter().rect_filled(bar, theme::R_ITEM, theme::line());
-                            ui.painter().rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * used, bar.height())), theme::R_ITEM, fill_color);
-                        }
+                        let lit = if used > 0.9 { theme::danger() } else { kit::now().accent };
+                        kit::meter(ui.painter(), bar.translate(vec2(2.0, 0.0)), used, lit);
                         let text = tf!("{} frei von {}", fsops::format_size(info.free), fsops::format_size(info.total));
                         ui.painter().text(pos2(rect.left() + 62.0, rect.top() + 63.0), Align2::LEFT_CENTER, text, FontId::monospace(11.5), theme::muted());
                     }
@@ -907,11 +873,7 @@ impl App {
             let has_text = self.preview.as_ref().is_some_and(|p| p.text.is_some());
             let side = if has_text { 120.0 } else { w.min(260.0) };
             let (rect, _) = ui.allocate_exact_size(vec2(w, side), Sense::hover());
-            if theme::device() {
-                kit::well(ui.painter(), rect.shrink(4.0));
-            } else {
-                ui.painter().rect_filled(rect, theme::R_SURFACE, theme::panel());
-            }
+            kit::well(ui.painter(), rect.shrink(4.0));
             let tex = if is_dir { None } else { self.thumb_for(&ctx, &path, 256).or_else(|| self.icon_for(&ctx, &path, false)) };
             draw_fitted(ui, tex.as_ref(), rect.shrink(14.0), is_dir);
             ui.add_space(12.0);
@@ -941,13 +903,11 @@ impl App {
             if let Some(text) = self.preview.as_ref().and_then(|p| p.text.clone()) {
                 ui.add_space(12.0);
                 let under = ui.painter().add(egui::Shape::Noop);
-                let sheet = egui::Frame::new().fill(if theme::device() { Color32::TRANSPARENT } else { theme::panel() }).corner_radius(theme::R_CONTROL).inner_margin(Margin::same(10)).show(ui, |ui| {
+                let sheet = egui::Frame::new().fill(Color32::TRANSPARENT).corner_radius(theme::R_CONTROL).inner_margin(Margin::same(10)).show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.label(RichText::new(text).monospace().size(11.5).color(theme::text()));
                 });
-                if theme::device() {
-                    ui.painter().set(under, kit::well_shape(sheet.response.rect));
-                }
+                ui.painter().set(under, kit::well_shape(sheet.response.rect));
             }
         });
     }
@@ -1228,9 +1188,6 @@ fn crumb(ui: &mut egui::Ui, text: &str, last: bool) -> bool {
 }
 
 fn sunken(ui: &mut egui::Ui, edit: egui::TextEdit) -> egui::Response {
-    if !theme::device() {
-        return ui.add(edit);
-    }
     let under = ui.painter().add(egui::Shape::Noop);
     let resp = ui
         .scope(|ui| {
@@ -1246,19 +1203,10 @@ fn sunken(ui: &mut egui::Ui, edit: egui::TextEdit) -> egui::Response {
 }
 
 fn section(ui: &mut egui::Ui, title: &str) {
-    if theme::device() {
-        ui.add_space(12.0);
-        let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 16.0), Sense::hover());
-        let r = kit::engrave(ui.painter(), pos2(rect.left() + 8.0, rect.center().y), Align2::LEFT_CENTER, &kit::sprache::upper(title), 10.0, kit::now().text.gamma_multiply(0.72));
-        kit::groove(ui.painter(), pos2(r.right() + 8.0, rect.center().y), pos2(rect.right() - 2.0, rect.center().y));
-        ui.add_space(3.0);
-        return;
-    }
-    ui.add_space(14.0);
-    ui.horizontal(|ui| {
-        ui.add_space(8.0);
-        ui.label(RichText::new(title).size(12.0).color(theme::muted()));
-    });
+    ui.add_space(12.0);
+    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 16.0), Sense::hover());
+    let r = kit::engrave(ui.painter(), pos2(rect.left() + 8.0, rect.center().y), Align2::LEFT_CENTER, &kit::case(title), 10.0, kit::now().text.gamma_multiply(0.72));
+    kit::groove(ui.painter(), pos2(r.right() + 8.0, rect.center().y), pos2(rect.right() - 2.0, rect.center().y));
     ui.add_space(3.0);
 }
 
@@ -1267,13 +1215,9 @@ fn side_item(ui: &mut egui::Ui, icon: Icon, label: &str, selected: bool) -> bool
 }
 
 pub fn side_item_resp(ui: &mut egui::Ui, icon: Icon, label: &str, selected: bool) -> egui::Response {
-    let (rect, r) = ui.allocate_exact_size(vec2(ui.available_width(), if theme::device() { 26.0 } else { 29.0 }), Sense::click());
-    if theme::device() {
-        if selected || r.hovered() {
-            ui.painter().add(kit::key_shape(rect.shrink2(vec2(3.0, 0.5)), r.is_pointer_button_down_on(), 0.0, f32::from(selected)));
-        }
-    } else if selected || r.hovered() {
-        ui.painter().rect_filled(rect, theme::R_ITEM, theme::soft(selected));
+    let (rect, r) = ui.allocate_exact_size(vec2(ui.available_width(), 26.0), Sense::click());
+    if selected || r.hovered() {
+        ui.painter().add(kit::key_shape(rect.shrink2(vec2(3.0, 0.5)), r.is_pointer_button_down_on(), 0.0, f32::from(selected)));
     }
     icons::paint(ui.painter(), Rect::from_center_size(pos2(rect.left() + 16.0, rect.center().y), Vec2::splat(16.0)), icon, if selected { theme::gold() } else { theme::muted() });
     let color = if selected || r.hovered() || theme::device() { theme::text() } else { theme::text().lerp_to_gamma(theme::muted(), 0.45) };

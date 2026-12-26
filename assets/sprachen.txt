@@ -113,7 +113,7 @@ Schrift|Font|Police|Fuente|Czcionka|Yazı tipi
 Segoe UI, Größen und Daten in Mono|Segoe UI, sizes and dates in mono|Segoe UI, tailles et dates en mono|Segoe UI, tamaños y fechas en mono|Segoe UI, rozmiary i daty w mono|Segoe UI, boyut ve tarihler mono
 JetBrains Mono, sonst Consolas|JetBrains Mono, otherwise Consolas|JetBrains Mono, sinon Consolas|JetBrains Mono, si no Consolas|JetBrains Mono, a jeśli brak, Consolas|JetBrains Mono, yoksa Consolas
 Überall Segoe UI|Segoe UI everywhere|Segoe UI partout|Segoe UI en todas partes|Wszędzie Segoe UI|Her yerde Segoe UI
-Schlicht und flach|Plain and flat|Simple et plat|Sencillo y plano|Prosty i płaski|Sade ve düz
+Modern, mit Metall und Leuchtrand|Modern, with metal and a glowing edge|Moderne, avec du métal et un bord lumineux|Moderno, con metal y borde luminoso|Nowoczesny, z metalem i świecącą krawędzią|Modern, metal ve ışıklı kenar
 Wie ein echtes Gerät mit Tasten und Schrauben|Like a real device with keys and screws|Comme un vrai appareil avec touches et vis|Como un aparato real con teclas y tornillos|Jak prawdziwe urządzenie z klawiszami i śrubami|Tuşları ve vidaları olan gerçek bir cihaz gibi
 Wird gerade aufgebaut…|Being built…|En cours de création…|Creándose…|Trwa tworzenie…|Oluşturuluyor…
 {} Einträge|{} entries|{} entrées|{} entradas|Wpisy: {}|{} kayıt

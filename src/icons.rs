@@ -284,14 +284,10 @@ pub fn for_place(label: &str) -> Icon {
 pub fn button(ui: &mut egui::Ui, icon: Icon, on: bool, enabled: bool, tip: &str) -> bool {
     let (rect, resp) = ui.allocate_exact_size(vec2(30.0, 28.0), if enabled { Sense::click() } else { Sense::hover() });
     let hovered = enabled && resp.hovered();
-    if theme::device() {
-        let lit = ui.ctx().animate_bool_with_time(resp.id.with("l"), on, 0.15);
-        ui.painter().add(crate::kit::key_shape(rect.shrink(1.0), enabled && resp.is_pointer_button_down_on(), f32::from(hovered), lit));
-    } else if on || hovered {
-        ui.painter().rect_filled(rect, theme::R_CONTROL, theme::soft(on));
-    }
+    let lit = ui.ctx().animate_bool_with_time(resp.id.with("l"), on, 0.15);
+    ui.painter().add(crate::kit::key_shape(rect.shrink(1.0), enabled && resp.is_pointer_button_down_on(), f32::from(hovered), lit));
     let color = if !enabled {
-        theme::line().lerp_to_gamma(theme::muted(), if theme::device() { 0.5 } else { 0.35 })
+        theme::line().lerp_to_gamma(theme::muted(), 0.5)
     } else if on && theme::device() {
         theme::gold()
     } else if on || hovered {
@@ -307,22 +303,14 @@ pub fn button(ui: &mut egui::Ui, icon: Icon, on: bool, enabled: bool, tip: &str)
 pub fn segmented(ui: &mut egui::Ui, items: &[(Icon, &str)], selected: usize) -> Option<usize> {
     let seg = vec2(30.0, 28.0);
     let (rect, _) = ui.allocate_exact_size(vec2(seg.x * items.len() as f32 + 4.0, seg.y), Sense::hover());
-    let device = theme::device();
-    if !device {
-        ui.painter().rect(rect, theme::R_CONTROL, theme::panel(), Stroke::new(1.0, theme::line()), egui::StrokeKind::Inside);
-    }
     let mut picked = None;
     for (k, (icon, tip)) in items.iter().enumerate() {
         let r = Rect::from_min_size(rect.min + vec2(2.0 + k as f32 * seg.x, 2.0), vec2(seg.x, seg.y - 4.0));
         let resp = ui.interact(r, ui.scope_id().with(("seg", *tip)), Sense::click());
         let on = k == selected;
-        if device {
-            let lit = ui.ctx().animate_bool_with_time(resp.id.with("l"), on, 0.15);
-            ui.painter().add(crate::kit::key_shape(r.expand2(vec2(-1.0, 1.0)), resp.is_pointer_button_down_on(), f32::from(resp.hovered()), lit));
-        } else if on {
-            ui.painter().rect_filled(r.shrink2(vec2(1.0, 0.0)), 4.0, theme::soft(true));
-        }
-        let color = if on && device { theme::gold() } else if on || resp.hovered() { theme::text() } else { theme::muted() };
+        let lit = ui.ctx().animate_bool_with_time(resp.id.with("l"), on, 0.15);
+        ui.painter().add(crate::kit::key_shape(r.expand2(vec2(-1.0, 1.0)), resp.is_pointer_button_down_on(), f32::from(resp.hovered()), lit));
+        let color = if on && theme::device() { theme::gold() } else if on || resp.hovered() { theme::text() } else { theme::muted() };
         paint(ui.painter(), r.shrink2(vec2(8.0, 5.0)), *icon, color);
         if resp.on_hover_text(*tip).clicked() && !on {
             picked = Some(k);

@@ -51,7 +51,8 @@ pub fn set(index: usize) {
         let look = kit::LOOKS.iter().find(|l| l.id == p().device).unwrap_or(&kit::LOOKS[0]);
         kit::put(kit::Look { well: p().panel, ..*look });
     } else {
-        kit::put(p().look());
+        let l = p().look();
+        kit::put(if l.dark { l } else { kit::Look { plate: l.well, well: l.plate, ..l } });
     }
 }
 
@@ -125,10 +126,6 @@ pub fn swatch(ui: &egui::Ui, r: egui::Rect, t: &Palette, on: bool) -> egui::Resp
     resp
 }
 
-pub fn soft(on: bool) -> Color32 {
-    text().gamma_multiply(if on { 0.09 } else { 0.05 })
-}
-
 pub fn row_h() -> f32 {
     if device() { 26.0 } else { 30.0 }
 }
@@ -161,10 +158,6 @@ pub fn apply_colors(ctx: &egui::Context) {
     if device() {
         v.panel_fill = bg();
         v.window_fill = card();
-    }
-    if !device() {
-        v.window_fill = card();
-        v.text_edit_bg_color = Some(panel());
     }
     v.faint_bg_color = card();
     v.override_text_color = Some(text());
@@ -260,18 +253,9 @@ pub fn toggle(ui: &mut egui::Ui, on: &mut bool, label: &str) -> bool {
         *on = !*on;
     }
     let t = if kit::is_calm() { f32::from(*on) } else { ui.ctx().animate_bool(resp.id, *on) };
-    if device() {
-        let track = egui::Rect::from_min_size(pos2(rect.left() + 2.0, rect.center().y - 10.0), vec2(42.0, 20.0));
-        kit::slide(ui.painter(), track, t, f32::from(resp.hovered()));
-        ui.painter().text(pos2(track.right() + 14.0, rect.center().y), Align2::LEFT_CENTER, label, FontId::proportional(13.5), text());
-        return resp.clicked();
-    }
-    let track = egui::Rect::from_min_size(pos2(rect.right() - 36.0, rect.center().y - 10.0), vec2(36.0, 20.0));
-    let hot = if resp.hovered() { 0.24 } else { 0.18 };
-    ui.painter().rect_filled(track, 10.0, text().gamma_multiply(hot).lerp_to_gamma(gold(), t));
-    let knob = if is_light() { Color32::WHITE } else { Color32::WHITE.lerp_to_gamma(kit::on_accent(), t) };
-    ui.painter().circle_filled(pos2(track.left() + 10.0 + t * 16.0, track.center().y), 7.0, knob);
-    ui.painter().text(pos2(rect.left(), rect.center().y), Align2::LEFT_CENTER, label, FontId::proportional(13.5), text());
+    let track = egui::Rect::from_min_size(pos2(rect.left() + 2.0, rect.center().y - 10.0), vec2(42.0, 20.0));
+    kit::slide(ui.painter(), track, t, f32::from(resp.hovered()));
+    ui.painter().text(pos2(track.right() + 14.0, rect.center().y), Align2::LEFT_CENTER, label, FontId::proportional(13.5), text());
     if resp.has_focus() {
         ui.painter().rect_stroke(track.expand(2.0), 12.0, Stroke::new(1.5, gold()), egui::StrokeKind::Outside);
     }

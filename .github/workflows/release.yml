@@ -59,7 +59,7 @@ jobs:
           Set-Content "$L\Kecksplorer\settings.txt" "theme=2`nfav=C:\MeinFavorit"
           New-Item -Force "$S\kecksplorer.open\command" -Value old | Out-Null
           Set-Item $S -Value 'kecksplorer.open'
-          Check ((Setup "$PWD\target\release\kexplorer-setup.exe") -eq 0) '0.4.0 Setup Exitcode'
+          Check ((Setup "$PWD\target\release\kexplorer-setup.exe") -eq 0) 'neues Setup Exitcode'
           Check (Test-Path "$L\Programs\Kexplorer\kexplorer.exe") 'neue Exe da'
           Check (-not (Test-Path "$L\Programs\Kecksplorer")) 'alter Programmordner weg'
           Check ((Get-Content "$L\Kexplorer\settings.txt" -Raw) -match 'MeinFavorit') 'Favoriten uebernommen'
@@ -85,9 +85,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > notes.md <<'MD'
-          **Kecksplorer heißt jetzt Kexplorer.**
+          * Neuer Look mit Metalltasten und Leuchtrand, umschaltbar auf Retro
+          * 11 neue Farbschemata, darunter Mocha, Nord, Gruvbox und Latte
+          * Sechs Sprachen: Deutsch, Englisch, Französisch, Spanisch, Polnisch, Türkisch
+          * Strg+Z nimmt Umbenennen und Verschieben zurück
 
-          Einfach das neue Setup laufen lassen. Die alte Installation wird ersetzt, Favoriten, Einstellungen und "Explorer ersetzen" bleiben erhalten.
+          Einfach das neue Setup laufen lassen. Favoriten und Einstellungen bleiben erhalten.
 
           * `Kexplorer-Setup-*.exe`: Installer, keine Adminrechte nötig
           * `kexplorer-*-portable.exe`: ohne Installation
