@@ -423,18 +423,7 @@ impl App {
                                     });
                                 }
                                 2 => {
-                                    let retro = theme::THEMES[self.settings.theme.min(theme::THEMES.len() - 1)].is_device();
                                     let mut look_changed = false;
-                                    ui.horizontal(|ui| {
-                                        ui.label(RichText::new(tr("Stil")).size(13.5).color(theme::text()));
-                                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                            if pick(ui, 92.0, usize::from(retro), &["Normal", "Retro"], &[tr("Modern, mit Metall und Leuchtrand"), tr("Wie ein echtes Gerät mit Tasten und Schrauben")]).is_some() {
-                                                self.settings.swap_look();
-                                                look_changed = true;
-                                            }
-                                        });
-                                    });
-                                    ui.add_space(4.0);
                                     ui.horizontal(|ui| {
                                         ui.label(RichText::new(tr("Sprache")).size(13.5).color(theme::text()));
                                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -451,8 +440,8 @@ impl App {
                                     ui.horizontal_wrapped(|ui| {
                                         ui.spacing_mut().item_spacing = vec2(10.0, 10.0);
                                         let each = (ui.available_width() - 21.0) / 3.0;
-                                        for (i, t) in theme::THEMES.iter().enumerate().filter(|(_, t)| t.is_device() == retro) {
-                                            let (r, _) = ui.allocate_exact_size(if retro { vec2(each, 46.0) } else { vec2(each, 104.0) }, Sense::hover());
+                                        for (i, t) in theme::THEMES.iter().enumerate() {
+                                            let (r, _) = ui.allocate_exact_size(vec2(each, 104.0), Sense::hover());
                                             let on = self.settings.theme == i;
                                             let resp = theme::swatch(ui, r, t, on);
                                             if resp.clicked() && !on {

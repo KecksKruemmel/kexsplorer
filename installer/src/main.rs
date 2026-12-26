@@ -72,6 +72,7 @@ fn main() -> eframe::Result {
         title,
         options,
         Box::new(move |cc| {
+            theme::set(0);
             theme::apply(&cc.egui_ctx, 0);
             Ok(Box::new(Setup {
                 uninstall,

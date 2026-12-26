@@ -19,7 +19,6 @@ pub struct Palette {
     selected: Color32,
     danger: Color32,
     widget: Color32,
-    device: &'static str,
 }
 
 const fn rgb(c: u32) -> Color32 {
@@ -27,18 +26,12 @@ const fn rgb(c: u32) -> Color32 {
 }
 
 #[rustfmt::skip]
-const OWN: [Palette; 11] = [
-    Palette { name: "Gold", light: false, accent: rgb(0xd4af37), dim: rgb(0x5c4a16), bright: rgb(0xf0d27a), text: rgb(0xe6e3dc), muted: rgb(0x8c887f), bg: rgb(0x0e0e0d), panel: rgb(0x141413), card: rgb(0x1a1a18), line: rgb(0x292825), hover: rgb(0x1e1d1b), selected: rgb(0x332b15), danger: rgb(0xe07060), widget: rgb(0x1f1f1d), device: "" },
-    Palette { name: "Lila", light: false, accent: rgb(0xb48cf0), dim: rgb(0x4a3670), bright: rgb(0xd6bcff), text: rgb(0xe6e1f0), muted: rgb(0x8a8398), bg: rgb(0x0d0b12), panel: rgb(0x14111b), card: rgb(0x1a1622), line: rgb(0x2a2436), hover: rgb(0x1e1829), selected: rgb(0x34264f), danger: rgb(0xe07070), widget: rgb(0x1f1a29), device: "" },
-    Palette { name: "Ozean", light: false, accent: rgb(0x4fb3ff), dim: rgb(0x1d4a6e), bright: rgb(0x9fd6ff), text: rgb(0xdde8f0), muted: rgb(0x7d8b98), bg: rgb(0x0a0d11), panel: rgb(0x10151b), card: rgb(0x151b23), line: rgb(0x232d38), hover: rgb(0x142030), selected: rgb(0x1a3550), danger: rgb(0xe07070), widget: rgb(0x18202a), device: "" },
-    Palette { name: "Smaragd", light: false, accent: rgb(0x3ecf8e), dim: rgb(0x18573b), bright: rgb(0x8ef0bf), text: rgb(0xdfeee6), muted: rgb(0x7f9488), bg: rgb(0x0a0e0c), panel: rgb(0x101613), card: rgb(0x151c18), line: rgb(0x23302a), hover: rgb(0x13211a), selected: rgb(0x1a3d2c), danger: rgb(0xe07070), widget: rgb(0x18221d), device: "" },
-    Palette { name: "Hell", light: true, accent: rgb(0xa87d14), dim: rgb(0xd9c48c), bright: rgb(0x7a5a0a), text: rgb(0x1e1c18), muted: rgb(0x6e6a60), bg: rgb(0xeeebe5), panel: rgb(0xf7f5f1), card: rgb(0xffffff), line: rgb(0xdcd7cc), hover: rgb(0xf1e7cc), selected: rgb(0xe8d6a2), danger: rgb(0xc0392b), widget: rgb(0xe8e4dc), device: "" },
-    Palette { name: "Gerät", light: false, accent: rgb(0xffb891), dim: rgb(0x6b4a39), bright: rgb(0xffd3b8), text: rgb(0xece9e4), muted: rgb(0x96959c), bg: rgb(0x1f1f24), panel: rgb(0x0f0f12), card: rgb(0x303137), line: rgb(0x3a3b42), hover: rgb(0x1d1d22), selected: rgb(0x3d2c24), danger: rgb(0xe8725e), widget: rgb(0x303137), device: "geraet" },
-    Palette { name: "Silber", light: true, accent: rgb(0xb9501a), dim: rgb(0xe8b394), bright: rgb(0x8f3a0c), text: rgb(0x1d1d21), muted: rgb(0x5d5e66), bg: rgb(0xd4d5d9), panel: rgb(0xf1f1ef), card: rgb(0xe4e4e7), line: rgb(0xb9bac0), hover: rgb(0xe2e2e1), selected: rgb(0xf3cdb6), danger: rgb(0xc0392b), widget: rgb(0xe4e4e7), device: "silber" },
-    Palette { name: "Creme", light: true, accent: rgb(0xb5481c), dim: rgb(0xe3b18f), bright: rgb(0x8a3410), text: rgb(0x2c2519), muted: rgb(0x6f6550), bg: rgb(0xe2d7bf), panel: rgb(0xf8f2e4), card: rgb(0xf0e7d2), line: rgb(0xc4b696), hover: rgb(0xece2cc), selected: rgb(0xf0cba9), danger: rgb(0xc0392b), widget: rgb(0xf0e7d2), device: "creme" },
-    Palette { name: "Nussbaum", light: false, accent: rgb(0xffb454), dim: rgb(0x6e4a1c), bright: rgb(0xffd699), text: rgb(0xf5e6d2), muted: rgb(0xc2a081), bg: rgb(0x2c1c12), panel: rgb(0x150e0a), card: rgb(0x3a281d), line: rgb(0x5a4030), hover: rgb(0x241811), selected: rgb(0x47301a), danger: rgb(0xec7a5c), widget: rgb(0x3a281d), device: "nussbaum" },
-    Palette { name: "Nachtblau", light: false, accent: rgb(0x7cc7ff), dim: rgb(0x2b4f73), bright: rgb(0xb8e2ff), text: rgb(0xe6ecf8), muted: rgb(0x92a0bd), bg: rgb(0x1a2338), panel: rgb(0x0c101b), card: rgb(0x2b3858), line: rgb(0x35446a), hover: rgb(0x151c2e), selected: rgb(0x1f3a5a), danger: rgb(0xee7a72), widget: rgb(0x2b3858), device: "nacht" },
-    Palette { name: "Funkgrün", light: false, accent: rgb(0xa4f58a), dim: rgb(0x3f6a34), bright: rgb(0xccffba), text: rgb(0xe9efe0), muted: rgb(0x9fab95), bg: rgb(0x272f25), panel: rgb(0x0d120c), card: rgb(0x414e3d), line: rgb(0x4d5b48), hover: rgb(0x182016), selected: rgb(0x2a4423), danger: rgb(0xee7a62), widget: rgb(0x414e3d), device: "funk" },
+const OWN: [Palette; 5] = [
+    Palette { name: "Gold", light: false, accent: rgb(0xd4af37), dim: rgb(0x5c4a16), bright: rgb(0xf0d27a), text: rgb(0xe6e3dc), muted: rgb(0x8c887f), bg: rgb(0x0e0e0d), panel: rgb(0x141413), card: rgb(0x1a1a18), line: rgb(0x292825), hover: rgb(0x1e1d1b), selected: rgb(0x332b15), danger: rgb(0xe07060), widget: rgb(0x1f1f1d) },
+    Palette { name: "Lila", light: false, accent: rgb(0xb48cf0), dim: rgb(0x4a3670), bright: rgb(0xd6bcff), text: rgb(0xe6e1f0), muted: rgb(0x8a8398), bg: rgb(0x0d0b12), panel: rgb(0x14111b), card: rgb(0x1a1622), line: rgb(0x2a2436), hover: rgb(0x1e1829), selected: rgb(0x34264f), danger: rgb(0xe07070), widget: rgb(0x1f1a29) },
+    Palette { name: "Ozean", light: false, accent: rgb(0x4fb3ff), dim: rgb(0x1d4a6e), bright: rgb(0x9fd6ff), text: rgb(0xdde8f0), muted: rgb(0x7d8b98), bg: rgb(0x0a0d11), panel: rgb(0x10151b), card: rgb(0x151b23), line: rgb(0x232d38), hover: rgb(0x142030), selected: rgb(0x1a3550), danger: rgb(0xe07070), widget: rgb(0x18202a) },
+    Palette { name: "Smaragd", light: false, accent: rgb(0x3ecf8e), dim: rgb(0x18573b), bright: rgb(0x8ef0bf), text: rgb(0xdfeee6), muted: rgb(0x7f9488), bg: rgb(0x0a0e0c), panel: rgb(0x101613), card: rgb(0x151c18), line: rgb(0x23302a), hover: rgb(0x13211a), selected: rgb(0x1a3d2c), danger: rgb(0xe07070), widget: rgb(0x18221d) },
+    Palette { name: "Hell", light: true, accent: rgb(0xa87d14), dim: rgb(0xd9c48c), bright: rgb(0x7a5a0a), text: rgb(0x1e1c18), muted: rgb(0x6e6a60), bg: rgb(0xeeebe5), panel: rgb(0xf7f5f1), card: rgb(0xffffff), line: rgb(0xdcd7cc), hover: rgb(0xf1e7cc), selected: rgb(0xe8d6a2), danger: rgb(0xc0392b), widget: rgb(0xe8e4dc) },
 ];
 
 pub static THEMES: LazyLock<Vec<Palette>> = LazyLock::new(|| OWN.into_iter().chain(kit::PLAIN.iter().filter(|l| l.id != "hell").map(Palette::from_look)).collect());
@@ -47,13 +40,8 @@ static CURRENT: AtomicUsize = AtomicUsize::new(0);
 
 pub fn set(index: usize) {
     CURRENT.store(index.min(THEMES.len() - 1), Ordering::Relaxed);
-    if device() {
-        let look = kit::LOOKS.iter().find(|l| l.id == p().device).unwrap_or(&kit::LOOKS[0]);
-        kit::put(kit::Look { well: p().panel, ..*look });
-    } else {
-        let l = p().look();
-        kit::put(if l.dark { l } else { kit::Look { plate: l.well, well: l.plate, ..l } });
-    }
+    let l = p().look();
+    kit::put(if l.dark { l } else { kit::Look { plate: l.well, well: l.plate, ..l } });
 }
 
 pub fn current() -> usize {
@@ -77,7 +65,6 @@ pub fn row_hover() -> Color32 { p().hover }
 pub fn row_selected() -> Color32 { p().selected }
 pub fn danger() -> Color32 { p().danger }
 pub fn widget() -> Color32 { p().widget }
-pub fn device() -> bool { !p().device.is_empty() }
 pub fn is_light() -> bool { p().light }
 
 impl Palette {
@@ -98,36 +85,20 @@ impl Palette {
             selected: l.plate.lerp_to_gamma(l.accent, 0.2),
             danger: if l.dark { rgb(0xe8725e) } else { rgb(0xc0392b) },
             widget: l.key,
-            device: "",
         }
     }
 
     fn look(&self) -> kit::Look {
-        kit::Look { id: self.name, name: self.name, plate: self.panel, key: self.card, text: self.text, muted: self.muted, accent: self.accent, well: self.bg, dark: !self.light, flat: true }
-    }
-
-    pub fn is_device(&self) -> bool {
-        !self.device.is_empty()
+        kit::Look { id: self.name, name: self.name, plate: self.panel, key: self.card, text: self.text, muted: self.muted, accent: self.accent, well: self.bg, dark: !self.light }
     }
 }
 
 pub fn swatch(ui: &egui::Ui, r: egui::Rect, t: &Palette, on: bool) -> egui::Response {
-    let Some(look) = kit::LOOKS.iter().find(|l| l.id == t.device) else {
-        return kit::flach::tile(ui, r, &t.look(), on);
-    };
-    let resp = ui.interact(r, ui.scope_id().with(t.name), Sense::click());
-    let p = ui.painter();
-    kit::card(p, r, look.plate);
-    kit::spaced(p, r.left_center() + vec2(12.0, 0.0), Align2::LEFT_CENTER, &kit::sprache::upper(kit::sprache::tr(t.name)), 10.0, 1.0, look.text);
-    kit::lamp(p, r.right_center() - vec2(18.0, 0.0), false, look.accent, if on { 1.0 } else if resp.hovered() { 0.6 } else { 0.0 });
-    if on {
-        p.rect_stroke(r, 7.0, Stroke::new(1.5, gold()), egui::StrokeKind::Outside);
-    }
-    resp
+    kit::flach::tile(ui, r, &t.look(), on)
 }
 
 pub fn row_h() -> f32 {
-    if device() { 26.0 } else { 30.0 }
+    30.0
 }
 
 pub const R_ITEM: u8 = 6;
@@ -137,7 +108,6 @@ pub const R_SURFACE: u8 = 10;
 pub const FONT_MODES: [&str; 3] = ["Standard", "Mono", "Segoe UI"];
 
 pub fn apply(ctx: &egui::Context, font_mode: usize) {
-    kit::load(ctx);
     kit::calm(!wants_motion());
     apply_fonts(ctx, font_mode);
     apply_colors(ctx);
@@ -154,11 +124,7 @@ pub fn apply_colors(ctx: &egui::Context) {
     let mut v = if is_light() { egui::Visuals::light() } else { egui::Visuals::dark() };
     v.panel_fill = panel();
     v.window_fill = panel();
-    v.extreme_bg_color = if device() { panel() } else { bg() };
-    if device() {
-        v.panel_fill = bg();
-        v.window_fill = card();
-    }
+    v.extreme_bg_color = bg();
     v.faint_bg_color = card();
     v.override_text_color = Some(text());
     v.hyperlink_color = gold();
@@ -175,7 +141,7 @@ pub fn apply_colors(ctx: &egui::Context) {
     w.inactive.bg_fill = widget();
     w.hovered.weak_bg_fill = row_hover();
     w.hovered.bg_fill = row_hover();
-    w.inactive.bg_stroke = Stroke::new(1.0, if device() { line().lerp_to_gamma(muted(), 0.35) } else { line() });
+    w.inactive.bg_stroke = Stroke::new(1.0, line());
     w.hovered.bg_stroke = Stroke::new(1.0, line());
     w.active.weak_bg_fill = row_selected();
     w.active.bg_fill = row_selected();

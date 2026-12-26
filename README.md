@@ -134,7 +134,7 @@ In einem Git-Repo steht neben jeder Datei, ob sie neu, geändert oder gelöscht 
 <td width="50%" valign="top">
 
 ### Farbschemata
-16 Farbschemata, zum Beispiel Gold, Ozean, Mocha, Nord oder Latte, dazu ein Retro-Look. Umschalten in den Einstellungen, sofort und ohne Neustart.
+16 Farbschemata, zum Beispiel Gold, Ozean, Mocha, Nord oder Latte. Umschalten in den Einstellungen, sofort und ohne Neustart.
 
 </td>
 </tr>
@@ -176,12 +176,12 @@ Kexplorer ersetzt den Windows-Explorer nur, wenn du es einschaltest. Papierkorb,
 
 <img src="assets/installer.png" alt="Installer" width="420" align="right">
 
-1. Unter [Releases](../../releases/latest) die Datei `Kexplorer-Setup-0.5.0.exe` laden.
+1. Unter [Releases](../../releases/latest) die Datei `Kexplorer-Setup-0.6.0.exe` laden.
 2. Starten, Optionen wählen, *Installieren* klicken.
 
 Der Installer braucht **keine Adminrechte** und installiert nur für dein Benutzerkonto. Danach findest du Kexplorer in der Windows-Suche und im Startmenü. Auf Wunsch kommt eine Verknüpfung auf den Desktop und *Mit Kexplorer öffnen* in den Rechtsklick auf Ordner und Laufwerke.
 
-Entfernen geht über *Einstellungen → Apps*. Lieber ohne Installation? `kexplorer-0.5.0-portable.exe` laden und starten.
+Entfernen geht über *Einstellungen → Apps*. Lieber ohne Installation? `kexplorer-0.6.0-portable.exe` laden und starten.
 
 Beide Dateien sind nicht signiert. Windows SmartScreen fragt deshalb beim ersten Start nach: *Weitere Informationen → Trotzdem ausführen*.
 
@@ -190,7 +190,7 @@ Beide Dateien sind nicht signiert. Windows SmartScreen fragt deshalb beim ersten
 Für Skripte:
 
 ```
-Kexplorer-Setup-0.5.0.exe --silent
+Kexplorer-Setup-0.6.0.exe --silent
 uninstall.exe --uninstall --silent [--remove-data]
 ```
 

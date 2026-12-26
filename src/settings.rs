@@ -10,8 +10,6 @@ pub enum ViewMode {
     Map,
 }
 
-const RETRO: usize = 5;
-
 pub struct Settings {
     pub view: ViewMode,
     pub show_hidden: bool,
@@ -19,7 +17,6 @@ pub struct Settings {
     pub favorites: Vec<PathBuf>,
     pub recent: Vec<PathBuf>,
     pub theme: usize,
-    pub other: usize,
     pub folder_sizes: bool,
     pub update_check: bool,
     pub onedrive: bool,
@@ -37,7 +34,6 @@ impl Settings {
             favorites: Vec::new(),
             recent: Vec::new(),
             theme: 0,
-            other: RETRO,
             folder_sizes: true,
             update_check: false,
             onedrive: true,
@@ -52,6 +48,13 @@ impl Settings {
         let Ok(text) = std::fs::read_to_string(data_dir().join("settings.txt")) else {
             return s;
         };
+        s.read(&text);
+        s
+    }
+
+    fn read(&mut self, text: &str) {
+        let (mut look, mut theme, mut other) = (None, 0, 0);
+        let s = self;
         for line in text.lines() {
             let Some((key, value)) = line.split_once('=') else { continue };
             match key {
@@ -60,8 +63,9 @@ impl Settings {
                 "preview" => s.preview = value == "1",
                 "fav" => s.favorites.push(PathBuf::from(value)),
                 "recent" => s.recent.push(PathBuf::from(value)),
-                "theme" => s.theme = value.parse().unwrap_or(0),
-                "other" => s.other = value.parse().unwrap_or(RETRO),
+                "look" => look = THEMES.iter().position(|t| t.name == value),
+                "theme" => theme = value.parse().unwrap_or(0),
+                "other" => other = value.parse().unwrap_or(0),
                 "folder_sizes" => s.folder_sizes = value == "1",
                 "update_check" => s.update_check = value == "1",
                 "onedrive" => s.onedrive = value == "1",
@@ -70,15 +74,7 @@ impl Settings {
                 _ => {}
             }
         }
-        s
-    }
-
-    pub fn swap_look(&mut self) {
-        let device = |i: usize| THEMES.get(i).is_some_and(|t| t.is_device());
-        let retro = device(self.theme);
-        let fits = self.other < THEMES.len() && device(self.other) != retro;
-        let next = if fits { self.other } else if retro { 0 } else { RETRO };
-        self.other = std::mem::replace(&mut self.theme, next);
+        s.theme = look.or_else(|| from_old(theme)).or_else(|| from_old(other)).unwrap_or(0);
     }
 
     pub fn save(&self) {
@@ -89,8 +85,7 @@ impl Settings {
             format!("view={}", if self.view == ViewMode::Grid { "grid" } else { "list" }),
             format!("hidden={}", u8::from(self.show_hidden)),
             format!("preview={}", u8::from(self.preview)),
-            format!("theme={}", self.theme),
-            format!("other={}", self.other),
+            format!("look={}", THEMES[self.theme.min(THEMES.len() - 1)].name),
             format!("folder_sizes={}", u8::from(self.folder_sizes)),
             format!("update_check={}", u8::from(self.update_check)),
             format!("onedrive={}", u8::from(self.onedrive)),
@@ -111,24 +106,31 @@ impl Settings {
     }
 }
 
+fn from_old(number: usize) -> Option<usize> {
+    match number {
+        0..=4 => Some(number),
+        5..=10 => None,
+        _ => Some(number - 6).filter(|n| *n < THEMES.len()),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn look_switch_keeps_both_choices() {
-        let mut s = Settings::blank();
-        assert_eq!(s.theme, 0);
-        s.theme = 2;
-        s.swap_look();
-        assert_eq!(s.theme, RETRO);
-        s.theme = 8;
-        s.swap_look();
-        assert_eq!(s.theme, 2);
-        s.swap_look();
-        assert_eq!(s.theme, 8);
-        s.other = 99;
-        s.swap_look();
-        assert_eq!(s.theme, 0);
+    fn old_theme_numbers_find_their_theme() {
+        let theme = |text: &str| {
+            let mut s = Settings::blank();
+            s.read(text);
+            s.theme
+        };
+        assert_eq!(theme("theme=3\nother=5"), 3);
+        assert_eq!(theme("theme=7\nother=2"), 2);
+        assert_eq!(theme("theme=7\nother=9"), 0);
+        assert_eq!(theme("theme=11"), 5);
+        assert_eq!(theme("theme=99"), 0);
+        assert_eq!(theme(&format!("look={}", THEMES[6].name)), 6);
+        assert_eq!(theme("look=Nussbaum\ntheme=1"), 1);
     }
 }

@@ -85,10 +85,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > notes.md <<'MD'
-          * Neuer Look mit Metalltasten und Leuchtrand, umschaltbar auf Retro
-          * 11 neue Farbschemata, darunter Mocha, Nord, Gruvbox und Latte
-          * Sechs Sprachen: Deutsch, Englisch, Französisch, Spanisch, Polnisch, Türkisch
-          * Strg+Z nimmt Umbenennen und Verschieben zurück
+          * Einheitlicher Look, der alte Retro-Stil ist raus
+          * 16 Farbschemata, wer Retro genutzt hat, landet beim passenden normalen
+          * Setup im gleichen Look
 
           Einfach das neue Setup laufen lassen. Favoriten und Einstellungen bleiben erhalten.
 

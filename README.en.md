@@ -136,7 +136,7 @@ Inside a Git repo every file shows whether it is new, modified or deleted. Folde
 <td width="50%" valign="top">
 
 ### Color schemes
-16 color schemes such as gold, ocean, Mocha, Nord or Latte, plus a retro look. Switch in the settings, instantly, no restart.
+16 color schemes such as gold, ocean, Mocha, Nord or Latte. Switch in the settings, instantly, no restart.
 
 </td>
 </tr>
@@ -178,12 +178,12 @@ Kexplorer only replaces Windows Explorer if you switch it on. Recycle bin, Contr
 
 <img src="assets/installer.png" alt="Installer" width="420" align="right">
 
-1. Download `Kexplorer-Setup-0.5.0.exe` from [Releases](../../releases/latest).
+1. Download `Kexplorer-Setup-0.6.0.exe` from [Releases](../../releases/latest).
 2. Run it, pick your options, click *Installieren*.
 
 The installer needs **no admin rights** and installs for your user account only. Afterwards Kexplorer shows up in Windows search and the Start menu. Optionally it adds a desktop shortcut and *Mit Kexplorer öffnen* (open with Kexplorer) to the right-click menu of folders and drives.
 
-Remove it via *Settings → Apps*. Prefer no install? Download `kexplorer-0.5.0-portable.exe` and run it.
+Remove it via *Settings → Apps*. Prefer no install? Download `kexplorer-0.6.0-portable.exe` and run it.
 
 Both files are unsigned, so Windows SmartScreen asks on first launch: *More info → Run anyway*.
 
@@ -192,7 +192,7 @@ Both files are unsigned, so Windows SmartScreen asks on first launch: *More info
 For scripts:
 
 ```
-Kexplorer-Setup-0.5.0.exe --silent
+Kexplorer-Setup-0.6.0.exe --silent
 uninstall.exe --uninstall --silent [--remove-data]
 ```
 

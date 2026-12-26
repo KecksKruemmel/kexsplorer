@@ -25,8 +25,6 @@ impl App {
         let side = 32;
         let all = ui.max_rect();
         kit::plate(ui.painter(), all);
-        kit::plate_edge(ui.painter(), all);
-        kit::screws(ui.painter(), all, 15.0);
         egui::Panel::top("title")
             .show_separator_line(false)
             .frame(egui::Frame::new().inner_margin(Margin { left: side, right: 26, top: 0, bottom: 0 }))
@@ -655,7 +653,7 @@ impl App {
                                 let focused = tab.cursor == Some(row);
                                 let bg = if selected { theme::row_selected() } else if r.hovered() { theme::row_hover() } else { Color32::TRANSPARENT };
                                 ui.painter().rect_filled(rect, theme::R_CONTROL, bg);
-                                if focused && (theme::device() || !selected) {
+                                if focused && !selected {
                                     ui.painter().rect_stroke(rect, theme::R_CONTROL, Stroke::new(1.0, theme::gold_dim()), egui::StrokeKind::Inside);
                                 }
                                 let thumb_rect = Rect::from_center_size(pos2(rect.center().x, rect.top() + 8.0 + THUMB / 2.0), Vec2::splat(THUMB));
@@ -1205,7 +1203,7 @@ fn sunken(ui: &mut egui::Ui, edit: egui::TextEdit) -> egui::Response {
 fn section(ui: &mut egui::Ui, title: &str) {
     ui.add_space(12.0);
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 16.0), Sense::hover());
-    let r = kit::engrave(ui.painter(), pos2(rect.left() + 8.0, rect.center().y), Align2::LEFT_CENTER, &kit::case(title), 10.0, kit::now().text.gamma_multiply(0.72));
+    let r = kit::spaced(ui.painter(), pos2(rect.left() + 8.0, rect.center().y), Align2::LEFT_CENTER, title, 10.5, kit::now().text.gamma_multiply(0.72));
     kit::groove(ui.painter(), pos2(r.right() + 8.0, rect.center().y), pos2(rect.right() - 2.0, rect.center().y));
     ui.add_space(3.0);
 }
@@ -1220,7 +1218,7 @@ pub fn side_item_resp(ui: &mut egui::Ui, icon: Icon, label: &str, selected: bool
         ui.painter().add(kit::key_shape(rect.shrink2(vec2(3.0, 0.5)), r.is_pointer_button_down_on(), 0.0, f32::from(selected)));
     }
     icons::paint(ui.painter(), Rect::from_center_size(pos2(rect.left() + 16.0, rect.center().y), Vec2::splat(16.0)), icon, if selected { theme::gold() } else { theme::muted() });
-    let color = if selected || r.hovered() || theme::device() { theme::text() } else { theme::text().lerp_to_gamma(theme::muted(), 0.45) };
+    let color = if selected || r.hovered() { theme::text() } else { theme::text().lerp_to_gamma(theme::muted(), 0.45) };
     ui.painter_at(rect).text(pos2(rect.left() + 32.0, rect.center().y), Align2::LEFT_CENTER, label, FontId::proportional(13.0), color);
     r
 }
@@ -1243,7 +1241,7 @@ fn paint_row_bg(ui: &egui::Ui, rect: Rect, selected: bool, focused: bool, hovere
         Color32::TRANSPARENT
     };
     ui.painter().rect_filled(rect, theme::R_ITEM, fill);
-    if focused && (theme::device() || !selected) {
+    if focused && !selected {
         ui.painter().rect_stroke(rect, theme::R_ITEM, Stroke::new(1.0, theme::gold_dim()), egui::StrokeKind::Inside);
     }
 }
