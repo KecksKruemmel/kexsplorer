@@ -16,33 +16,73 @@ const OLD_VERB: &str = "kecksplorer.open";
 const SHELLS: [&str; 2] = ["Software\\Classes\\Directory\\shell", "Software\\Classes\\Drive\\shell"];
 const WIN_E: &str = "Software\\Classes\\CLSID\\{52205fd8-5dfb-447d-801a-d0b52f2e83e1}";
 
+const BEFORE: &str = "Vorher";
+const BEFORE_WIN_E: &str = "VorherWinE";
+const BEFORE_DELEGATE: &str = "VorherWinEDelegate";
+
+fn win_e_command() -> String {
+    format!("{WIN_E}\\shell\\opennewwindow\\command")
+}
+
+fn same_program(win_e: Option<&str>, verb: Option<&str>) -> bool {
+    win_e.zip(verb).is_some_and(|(w, v)| !w.is_empty() && v.starts_with(w))
+}
+
+fn win_e_is_ours() -> bool {
+    let verb = get_str(&format!("{}\\{VERB}\\command", SHELLS[0]), "");
+    same_program(get_str(&win_e_command(), "").as_deref(), verb.as_deref())
+}
+
 pub fn is_enabled() -> bool {
     get_str(SHELLS[0], "").as_deref() == Some(VERB)
 }
 
 pub fn enable(exe: &Path) {
     let exe = exe.display().to_string();
+    let cmd = win_e_command();
+    if !win_e_is_ours() {
+        let keep = format!("{}\\{VERB}", SHELLS[0]);
+        for (from, to) in [("", BEFORE_WIN_E), ("DelegateExecute", BEFORE_DELEGATE)] {
+            if let Some(old) = get_str(&cmd, from) {
+                set_str(&keep, to, &old);
+            }
+        }
+    }
     for shell in SHELLS {
         let verb = format!("{shell}\\{VERB}");
+        if let Some(old) = get_str(shell, "").filter(|v| v != VERB && v != OLD_VERB) {
+            set_str(&verb, BEFORE, &old);
+        }
         set_str(&verb, "", tr("Mit Kexplorer öffnen"));
         set_str(&verb, "Icon", &exe);
         set_str(&format!("{verb}\\command"), "", &format!("\"{exe}\" \"%1\""));
         set_str(shell, "", VERB);
     }
-    let cmd = format!("{WIN_E}\\shell\\opennewwindow\\command");
     set_str(&cmd, "", &format!("\"{exe}\""));
     set_str(&cmd, "DelegateExecute", "");
     notify();
 }
 
 pub fn disable() {
+    if win_e_is_ours() {
+        let kept = format!("{}\\{VERB}", SHELLS[0]);
+        let old = [("", BEFORE_WIN_E), ("DelegateExecute", BEFORE_DELEGATE)].map(|(to, from)| (to, get_str(&kept, from)));
+        delete_tree(WIN_E);
+        for (name, value) in old {
+            if let Some(v) = value {
+                set_str(&win_e_command(), name, &v);
+            }
+        }
+    }
     for shell in SHELLS {
         if get_str(shell, "").as_deref() == Some(VERB) {
-            delete_value(shell, "");
+            match get_str(&format!("{shell}\\{VERB}"), BEFORE) {
+                Some(old) => set_str(shell, "", &old),
+                None => delete_value(shell, ""),
+            }
         }
         delete_tree(&format!("{shell}\\{VERB}"));
     }
-    delete_tree(WIN_E);
     notify();
 }
 
@@ -52,6 +92,7 @@ pub fn migrate(exe: &Path) {
         delete_tree(&format!("{shell}\\{OLD_VERB}"));
     }
     if was {
+        delete_tree(WIN_E);
         enable(exe);
     }
 }
@@ -132,6 +173,15 @@ fn delete_tree(sub: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn win_e_only_counts_when_it_starts_our_exe() {
+        let verb = Some("\"C:\\K\\kexplorer.exe\" \"%1\"");
+        assert!(same_program(Some("\"C:\\K\\kexplorer.exe\""), verb));
+        assert!(!same_program(Some("\"C:\\Andere\\files.exe\""), verb));
+        assert!(!same_program(Some(""), verb));
+        assert!(!same_program(Some("\"C:\\K\\kexplorer.exe\""), None));
+    }
 
     #[test]
     #[ignore]

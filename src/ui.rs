@@ -135,7 +135,7 @@ impl App {
                     .inner_margin(Margin { left: 12, right: 6, top: 7, bottom: 7 })
                     .show(ui, |ui| {
                         ui.horizontal(|ui| {
-                            let color = if active { theme::text() } else { theme::muted() };
+                            let color = if active { theme::gold() } else { theme::muted() };
                             let label = ui.add(egui::Label::new(RichText::new(title).color(color)).sense(Sense::click()));
                             if label.clicked() {
                                 self.current = i;
@@ -150,7 +150,11 @@ impl App {
                     });
                 let resp = inner.response.interact(Sense::click());
                 let face = inner.response.rect.shrink2(vec2(1.0, 4.0));
-                ui.painter().set(under, kit::key_shape(face, resp.is_pointer_button_down_on(), f32::from(resp.hovered()), f32::from(active)));
+                if active {
+                    ui.painter().set(under, kit::key_shape(face, false, 0.0, 1.0));
+                } else if resp.hovered() {
+                    ui.painter().set(under, egui::epaint::RectShape::filled(face, theme::R_CONTROL, theme::row_hover()));
+                }
                 if resp.clicked() {
                     self.current = i;
                 }
@@ -167,7 +171,8 @@ impl App {
                 self.close_tab(i);
             }
             let pill = if self.update.is_some() { 120.0 } else { 0.0 };
-            let rest = ui.available_width() - 3.0 * 36.0 - 44.0 - pill;
+            let wide = ui.painter().layout_no_wrap(tr("Einstellungen").into(), kit::thin(13.0), Color32::PLACEHOLDER).size().x + 28.0;
+            let rest = ui.available_width() - 3.0 * 36.0 - wide - 10.0 - pill;
             crate::window::drag_area(ui, rest);
             if let Some(v) = &self.update {
                 let b = egui::Button::new(RichText::new(format!("Update {v}")).size(12.0).strong().color(theme::bg())).fill(theme::gold()).corner_radius(theme::R_CONTROL);
@@ -175,10 +180,8 @@ impl App {
                     fsops::open(Path::new(crate::update::RELEASES));
                 }
             }
-            let (r, resp) = ui.allocate_exact_size(vec2(40.0, 38.0), Sense::click());
-            let c = if resp.hovered() || self.settings_open { theme::text() } else { theme::muted() };
-            icons::paint(ui.painter(), Rect::from_center_size(r.center(), Vec2::splat(18.0)), Icon::Settings, c);
-            if resp.on_hover_text(tr("Einstellungen")).clicked() {
+            let (r, _) = ui.allocate_exact_size(vec2(wide, 38.0), Sense::hover());
+            if kit::tab(ui, r.shrink2(vec2(0.0, 4.0)), tr("Einstellungen"), self.settings_open).clicked() {
                 self.settings_open = !self.settings_open;
             }
             crate::window::caption_buttons(ui);
@@ -340,8 +343,9 @@ impl App {
                 self.result_selected = Some(0);
                 search.surrender_focus();
             }
-            if ui.input(|i| i.key_pressed(Key::Enter)) {
-                let h = &self.results[self.result_selected.unwrap_or(0)];
+            if ui.input(|i| i.key_pressed(Key::Enter))
+                && let Some(h) = self.results.get(self.result_selected.unwrap_or(0))
+            {
                 let (p, d) = (h.path.clone(), h.is_dir);
                 self.open_item(&ctx, p, d);
             }
@@ -364,20 +368,19 @@ impl App {
             let mut unpin = None;
 
             section(ui, tr("Orte"));
-            if side_item(ui, Icon::Pc, tr("Dieser PC"), current.is_none()) {
+            if side_item(ui, tr("Dieser PC"), current.is_none()) {
                 go = Some(None);
             }
             for (label, path) in &self.places {
-                if side_item(ui, icons::for_place(label), tr(label), current.as_deref() == Some(path.as_path())) {
+                if side_item(ui, tr(label), current.as_deref() == Some(path.as_path())) {
                     go = Some(Some(path.clone()));
                 }
             }
 
             section(ui, tr("Laufwerke"));
-            for (root, kind) in fsops::drives() {
-                let icon = if kind == fsops::DRIVE_REMOTE { Icon::Network } else { Icon::Drive };
+            for (root, _) in fsops::drives() {
                 let label = root.display().to_string();
-                if side_item(ui, icon, &label, current.as_deref() == Some(root.as_path())) {
+                if side_item(ui, &label, current.as_deref() == Some(root.as_path())) {
                     go = Some(Some(root));
                 }
             }
@@ -391,7 +394,7 @@ impl App {
             }
             for fav in &self.settings.favorites {
                 let sel = current.as_deref() == Some(fav.as_path());
-                let r = side_item_resp(ui, Icon::Star, &display_name(fav), sel).on_hover_text(fav.display().to_string());
+                let r = side_item_resp(ui, &display_name(fav), sel).on_hover_text(fav.display().to_string());
                 if r.clicked() {
                     go = Some(Some(fav.clone()));
                 }
@@ -406,7 +409,7 @@ impl App {
             if !self.settings.recent.is_empty() {
                 section(ui, tr("Zuletzt"));
                 for p in self.settings.recent.iter().take(6) {
-                    if side_item_resp(ui, Icon::Recent, &display_name(p), false)
+                    if side_item_resp(ui, &display_name(p), false)
                         .on_hover_text(p.display().to_string())
                         .clicked()
                     {
@@ -444,7 +447,7 @@ impl App {
                     let bytes: u64 = sel.iter().map(|i| i.size).sum();
                     let mut text = tf!("{} ausgewählt", sel.len());
                     if bytes > 0 {
-                        text.push_str(&format!(" · {}", fsops::format_size(bytes)));
+                        text.push_str(&format!(", {}", fsops::format_size(bytes)));
                     }
                     ui.add_space(8.0);
                     ui.label(RichText::new(text).color(theme::text()));
@@ -452,7 +455,7 @@ impl App {
                 if let Some((_, Some(g))) = &self.git {
                     ui.add_space(14.0);
                     let changes = if g.count == 0 { tr("sauber").to_string() } else { plural(g.count, tr("Änderung"), tr("Änderungen")) };
-                    ui.label(RichText::new(format!("Git {} · {changes}", g.branch)).color(theme::muted()));
+                    ui.label(RichText::new(format!("Git {}, {changes}", g.branch)).color(theme::muted()));
                 }
             }
             if let Some((msg, at)) = &self.status
@@ -472,9 +475,9 @@ impl App {
                     ctx.request_repaint_after(Duration::from_millis(300));
                     let n = self.progress.load(Ordering::Relaxed);
                     let text = if count > 0 && n == 0 {
-                        tf!("{} im Index · wird aktualisiert", thousands(count))
+                        tf!("{} im Index, wird aktualisiert", thousands(count))
                     } else {
-                        tf!("Index wird aufgebaut · {}", thousands(n))
+                        tf!("Index wird aufgebaut, {}", thousands(n))
                     };
                     ui.label(RichText::new(text).color(theme::muted()));
                 } else {
@@ -651,8 +654,11 @@ impl App {
                                 let tab = self.cur();
                                 let selected = tab.selection.contains(&item.path);
                                 let focused = tab.cursor == Some(row);
-                                let bg = if selected { theme::row_selected() } else if r.hovered() { theme::row_hover() } else { Color32::TRANSPARENT };
-                                ui.painter().rect_filled(rect, theme::R_CONTROL, bg);
+                                if selected {
+                                    theme::picked(ui.painter(), rect);
+                                } else if r.hovered() {
+                                    ui.painter().rect_filled(rect, theme::R_CONTROL, theme::row_hover());
+                                }
                                 if focused && !selected {
                                     ui.painter().rect_stroke(rect, theme::R_CONTROL, Stroke::new(1.0, theme::gold_dim()), egui::StrokeKind::Inside);
                                 }
@@ -917,7 +923,7 @@ impl App {
         }
         let rect = ui.max_rect().shrink(10.0);
         ui.painter().rect(rect, theme::R_SURFACE, Color32::from_black_alpha(170), Stroke::new(2.0, theme::gold()), egui::StrokeKind::Inside);
-        ui.painter().text(rect.center(), Align2::CENTER_CENTER, tr("Hier ablegen zum Kopieren  ·  Umschalt = Verschieben"), FontId::proportional(16.0), theme::text());
+        ui.painter().text(rect.center(), Align2::CENTER_CENTER, tr("Hier ablegen zum Kopieren, Umschalt = Verschieben"), FontId::proportional(16.0), theme::text());
     }
 
     fn palette_window(&mut self, ctx: &egui::Context) {
@@ -979,7 +985,7 @@ impl App {
                         let sel = k == self.palette.selected;
                         let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 40.0), Sense::click());
                         if sel {
-                            ui.painter().rect_filled(rect, theme::R_CONTROL, theme::row_selected());
+                            theme::picked(ui.painter(), rect);
                             resp.scroll_to_me(None);
                         } else if resp.hovered() {
                             ui.painter().rect_filled(rect, theme::R_CONTROL, theme::row_hover());
@@ -1208,18 +1214,17 @@ fn section(ui: &mut egui::Ui, title: &str) {
     ui.add_space(3.0);
 }
 
-fn side_item(ui: &mut egui::Ui, icon: Icon, label: &str, selected: bool) -> bool {
-    side_item_resp(ui, icon, label, selected).clicked()
+fn side_item(ui: &mut egui::Ui, label: &str, selected: bool) -> bool {
+    side_item_resp(ui, label, selected).clicked()
 }
 
-pub fn side_item_resp(ui: &mut egui::Ui, icon: Icon, label: &str, selected: bool) -> egui::Response {
+pub fn side_item_resp(ui: &mut egui::Ui, label: &str, selected: bool) -> egui::Response {
     let (rect, r) = ui.allocate_exact_size(vec2(ui.available_width(), 26.0), Sense::click());
     if selected || r.hovered() {
         ui.painter().add(kit::key_shape(rect.shrink2(vec2(3.0, 0.5)), r.is_pointer_button_down_on(), 0.0, f32::from(selected)));
     }
-    icons::paint(ui.painter(), Rect::from_center_size(pos2(rect.left() + 16.0, rect.center().y), Vec2::splat(16.0)), icon, if selected { theme::gold() } else { theme::muted() });
-    let color = if selected || r.hovered() { theme::text() } else { theme::text().lerp_to_gamma(theme::muted(), 0.45) };
-    ui.painter_at(rect).text(pos2(rect.left() + 32.0, rect.center().y), Align2::LEFT_CENTER, label, FontId::proportional(13.0), color);
+    let color = if selected { theme::gold() } else if r.hovered() { theme::text() } else { theme::text().lerp_to_gamma(theme::muted(), 0.45) };
+    ui.painter_at(rect).text(pos2(rect.left() + 12.0, rect.center().y), Align2::LEFT_CENTER, label, FontId::proportional(13.0), color);
     r
 }
 
@@ -1233,14 +1238,11 @@ fn git_style(mark: char) -> (&'static str, Color32) {
 }
 
 fn paint_row_bg(ui: &egui::Ui, rect: Rect, selected: bool, focused: bool, hovered: bool) {
-    let fill = if selected {
-        theme::row_selected()
+    if selected {
+        theme::picked(ui.painter(), rect);
     } else if hovered {
-        theme::row_hover()
-    } else {
-        Color32::TRANSPARENT
-    };
-    ui.painter().rect_filled(rect, theme::R_ITEM, fill);
+        ui.painter().rect_filled(rect, theme::R_ITEM, theme::row_hover());
+    }
     if focused && !selected {
         ui.painter().rect_stroke(rect, theme::R_ITEM, Stroke::new(1.0, theme::gold_dim()), egui::StrokeKind::Inside);
     }

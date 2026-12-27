@@ -74,7 +74,7 @@ Explorer|Explorer|Explorateur|Explorador|Eksplorator|Gezgin
 Ansicht|View|Affichage|Vista|Widok|Görüntüleme
 Suche|Search|Recherche|Búsqueda|Szukanie|Arama
 Über|About|À propos|Acerca de|O programie|Hakkında
-Leertaste schließt   ·   Pfeiltasten blättern|Space closes   ·   Arrow keys browse|Espace pour fermer   ·   Flèches pour parcourir|Espacio cierra   ·   Flechas para navegar|Spacja zamyka   ·   Strzałki przewijają|Boşluk kapatır   ·   Ok tuşları gezinir
+Leertaste schließt, Pfeiltasten blättern|Space closes, Arrow keys browse|Espace pour fermer, Flèches pour parcourir|Espacio cierra, Flechas para navegar|Spacja zamyka, Strzałki przewijają|Boşluk kapatır, Ok tuşları gezinir
 Keine Vorschau|No preview|Aucun aperçu|Sin vista previa|Brak podglądu|Önizleme yok
 Prüfsumme SHA-256|SHA-256 checksum|Somme de contrôle SHA-256|Suma de verificación SHA-256|Suma kontrolna SHA-256|SHA-256 sağlama toplamı
 {} von {}|{} of {}|{} sur {}|{} de {}|{} z {}|{} / {}
@@ -133,7 +133,7 @@ Start|Start|Début|Inicio|Początek|Başlangıç
 Umbenennen fehlgeschlagen: {e}|Rename failed: {e}|Échec du renommage : {e}|No se pudo renombrar: {e}|Nie udało się zmienić nazwy: {e}|Yeniden adlandırılamadı: {e}
 Ordnergrößen werden berechnet…  {}|Calculating folder sizes…  {}|Calcul de la taille des dossiers…  {}|Calculando el tamaño de las carpetas…  {}|Obliczanie rozmiarów folderów…  {}|Klasör boyutları hesaplanıyor…  {}
 Speicher-Karte|Storage map|Carte du stockage|Mapa de espacio|Mapa miejsca|Depolama haritası
-{}  in {} Einträgen   ·   Klick auf einen Ordner geht hinein|{}  in {} entries   ·   Click a folder to go inside|{}  dans {} entrées   ·   Clique sur un dossier pour y entrer|{}  en {} entradas   ·   Haz clic en una carpeta para entrar|{}, wpisy: {}   ·   Kliknij folder, aby do niego wejść|{}, {} kayıt   ·   Girmek için bir klasöre tıkla
+{}  in {} Einträgen, Klick auf einen Ordner geht hinein|{}  in {} entries, Click a folder to go inside|{}  dans {} entrées, Clique sur un dossier pour y entrer|{}  en {} entradas, Haz clic en una carpeta para entrar|{}, wpisy: {}, Kliknij folder, aby do niego wejść|{}, {} kayıt, Girmek için bir klasöre tıkla
 Hier liegt nichts, das Platz braucht|Nothing here takes up space|Rien ici ne prend de place|Aquí no hay nada que ocupe espacio|Nic tu nie zajmuje miejsca|Burada yer kaplayan bir şey yok
 Tab schließen (Strg+W)|Close tab (Ctrl+W)|Fermer l'onglet (Ctrl+W)|Cerrar pestaña (Ctrl+W)|Zamknij kartę (Ctrl+W)|Sekmeyi kapat (Ctrl+W)
 Neuer Tab (Strg+T)|New tab (Ctrl+T)|Nouvel onglet (Ctrl+T)|Nueva pestaña (Ctrl+T)|Nowa karta (Ctrl+T)|Yeni sekme (Ctrl+T)
@@ -167,8 +167,8 @@ Elemente|items|éléments|elementos|elem.|öğe
 sauber|clean|propre|limpio|bez zmian|temiz
 Änderung|change|modification|cambio|zm.|değişiklik
 Änderungen|changes|modifications|cambios|zm.|değişiklik
-{} im Index · wird aktualisiert|{} in index · updating|{} dans l'index · mise à jour|{} en el índice · actualizando|{} w indeksie · aktualizacja|dizinde {} · güncelleniyor
-Index wird aufgebaut · {}|Building index · {}|Création de l'index · {}|Creando índice · {}|Tworzenie indeksu · {}|Dizin oluşturuluyor · {}
+{} im Index, wird aktualisiert|{} in index, updating|{} dans l'index, mise à jour|{} en el índice, actualizando|{} w indeksie, aktualizacja|dizinde {}, güncelleniyor
+Index wird aufgebaut, {}|Building index, {}|Création de l'index, {}|Creando índice, {}|Tworzenie indeksu, {}|Dizin oluşturuluyor, {}
 Index neu|Rebuild index|Recréer l'index|Rehacer índice|Odśwież indeks|Dizini yenile
 Alle festen Laufwerke neu einlesen|Read all fixed drives again|Relire tous les disques fixes|Volver a leer todas las unidades fijas|Wczytaj ponownie wszystkie dyski stałe|Tüm sabit sürücüleri yeniden oku
 {} im Index|{} in index|{} dans l'index|{} en el índice|{} w indeksie|dizinde {}
@@ -201,7 +201,7 @@ Filter in der Suche|Search filters|Filtres de recherche|Filtros de búsqueda|Fil
 Kachelansicht mit Vorschaubildern|Tile view with thumbnails|Mosaïque avec miniatures|Mosaicos con miniaturas|Kafelki z miniaturami|Küçük resimli döşeme görünümü
 Index wird beim ersten Start aufgebaut…|Building the index on first start…|Création de l'index au premier démarrage…|Creando el índice en el primer inicio…|Tworzenie indeksu przy pierwszym uruchomieniu…|İlk açılışta dizin oluşturuluyor…
 Nichts gefunden|Nothing found|Rien trouvé|No se encontró nada|Nic nie znaleziono|Hiçbir şey bulunamadı
-Hier ablegen zum Kopieren  ·  Umschalt = Verschieben|Drop here to copy  ·  Shift = move|Dépose ici pour copier  ·  Maj = déplacer|Suelta aquí para copiar  ·  Mayús = mover|Upuść tutaj, aby skopiować  ·  Shift = przenieś|Kopyalamak için buraya bırak  ·  Shift = taşı
+Hier ablegen zum Kopieren, Umschalt = Verschieben|Drop here to copy, Shift = move|Dépose ici pour copier, Maj = déplacer|Suelta aquí para copiar, Mayús = mover|Upuść tutaj, aby skopiować, Shift = przenieś|Kopyalamak için buraya bırak, Shift = taşı
 Ordner, Favorit oder Ort…|Folder, favorite or place…|Dossier, favori ou emplacement…|Carpeta, favorito o lugar…|Folder, ulubione lub miejsce…|Klasör, sık kullanılan veya konum…
 Keine Treffer|No results|Aucun résultat|Sin resultados|Brak wyników|Sonuç yok
 Umbenennen|Rename|Renommer|Cambiar nombre|Zmień nazwę|Yeniden adlandır
@@ -226,3 +226,4 @@ gelöscht|deleted|supprimé|eliminado|usunięty|silindi
 geändert|changed|modifié|modificado|zmieniony|değişti
 Wiederherstellen|Restore|Restaurer|Restaurar|Przywróć|Geri yükle
 Maximieren|Maximize|Agrandir|Maximizar|Maksymalizuj|Ekranı kapla
+Dateien haben sich geändert, bitte Auswahl prüfen|Files have changed, please check your selection|Des fichiers ont changé, vérifie ta sélection|Algunos archivos han cambiado, revisa tu selección|Pliki się zmieniły, sprawdź zaznaczenie|Dosyalar değişti, lütfen seçimini kontrol et

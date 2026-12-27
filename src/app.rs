@@ -84,6 +84,15 @@ impl Tab {
         }
     }
 
+    fn go(&mut self, path: Option<PathBuf>) -> Option<PathBuf> {
+        self.items.clear();
+        self.view.clear();
+        self.selection.clear();
+        self.cursor = None;
+        self.anchor = None;
+        std::mem::replace(&mut self.path, path)
+    }
+
     pub fn reload(&mut self, ctx: &egui::Context) {
         self.load_gen += 1;
         self.error = None;
@@ -406,7 +415,7 @@ pub struct App {
     ops_tx: Sender<(PathBuf, Vec<PathBuf>, bool, undo::Pairs)>,
     ops_rx: Receiver<(PathBuf, Vec<PathBuf>, bool, undo::Pairs)>,
     undo_stack: Vec<undo::Pairs>,
-    undo_rx: Option<Receiver<Result<usize, String>>>,
+    undo_rx: Option<Receiver<(Result<usize, String>, undo::Pairs)>>,
     shot: Option<Shot>,
     styled: bool,
     pub settings_open: bool,
@@ -579,18 +588,16 @@ impl App {
             tab.reload(ctx);
             return;
         }
-        let old = std::mem::replace(&mut tab.path, path);
+        let old = tab.go(path);
         tab.back.push(old);
         tab.forward.clear();
-        tab.selection.clear();
-        tab.cursor = None;
         tab.reload(ctx);
     }
 
     pub fn go_back(&mut self, ctx: &egui::Context) {
         let tab = self.tab();
         if let Some(prev) = tab.back.pop() {
-            let old = std::mem::replace(&mut tab.path, prev);
+            let old = tab.go(prev);
             tab.select_after_load = old.clone();
             tab.forward.push(old);
             tab.reload(ctx);
@@ -600,7 +607,7 @@ impl App {
     pub fn go_forward(&mut self, ctx: &egui::Context) {
         let tab = self.tab();
         if let Some(next) = tab.forward.pop() {
-            let old = std::mem::replace(&mut tab.path, next);
+            let old = tab.go(next);
             tab.back.push(old);
             tab.reload(ctx);
         }
@@ -869,6 +876,7 @@ impl App {
         while let Ok((generation, hits, total, ms)) = self.search_rx.try_recv() {
             if generation == self.search_gen {
                 self.results = hits;
+                self.result_selected = None;
                 self.result_total = total;
                 self.result_ms = ms;
                 self.searching_now = false;
@@ -1041,7 +1049,7 @@ impl App {
         if self.undo_rx.is_some() {
             return;
         }
-        let Some(step) = self.undo_stack.pop() else {
+        let Some(mut step) = self.undo_stack.pop() else {
             self.notify(tr("Nichts rückgängig zu machen"));
             return;
         };
@@ -1049,14 +1057,17 @@ impl App {
         self.undo_rx = Some(rx);
         let ctx = ctx.clone();
         std::thread::spawn(move || {
-            let _ = tx.send(undo::revert(&step));
+            let result = undo::revert(&step);
+            step.retain(|(now, _)| result.is_err() && now.exists());
+            let _ = tx.send((result, step));
             ctx.request_repaint();
         });
     }
 
     fn poll_undo(&mut self, ctx: &egui::Context) {
-        let Some(Ok(result)) = self.undo_rx.as_ref().map(Receiver::try_recv) else { return };
+        let Some(Ok((result, left))) = self.undo_rx.as_ref().map(Receiver::try_recv) else { return };
         self.undo_rx = None;
+        self.remember(left);
         for tab in self.tabs.iter_mut().chain(self.other.as_mut()) {
             tab.reload(ctx);
         }
@@ -1101,14 +1112,19 @@ impl App {
                 })
             }
             Action::Recycle(ps) => {
-                if ps.iter().any(|p| p.parent().is_none()) {
+                if ps.is_empty() || ps.iter().any(|p| p.parent().is_none()) {
                     return;
                 }
-                if fsops::recycle(&ps) {
-                    self.notify(if ps.len() == 1 { tr("In den Papierkorb verschoben").to_string() } else { tf!("{} Elemente im Papierkorb", ps.len()) });
-                    self.results.retain(|h| !ps.contains(&h.path));
-                    self.tab().reload(ctx);
-                }
+                self.notify(if !fsops::recycle(&ps) {
+                    tr("Vorgang abgebrochen").to_string()
+                } else if ps.len() == 1 {
+                    tr("In den Papierkorb verschoben").to_string()
+                } else {
+                    tf!("{} Elemente im Papierkorb", ps.len())
+                });
+                self.results.retain(|h| !ps.contains(&h.path) || h.path.exists());
+                self.result_selected = None;
+                self.tab().reload(ctx);
             }
             Action::Favorite(p) => self.toggle_favorite(&p),
             Action::NewFolder => {
@@ -1163,7 +1179,11 @@ impl App {
                 };
                 self.notify(tr("Wird entpackt…"));
                 self.job(ctx, move || {
-                    archive::extract(&a, &dest, &[])?;
+                    if own_folder {
+                        archive::extract(&a, &dest, &[])?;
+                    } else {
+                        archive::extract_here(&a, &dest)?;
+                    }
                     Ok((Some(parent), tf!("Entpackt nach {}", display_name(&dest))))
                 });
             }
@@ -1740,6 +1760,16 @@ mod tests {
     fn address() {
         assert_eq!(resolve_address("D:").as_deref(), Some("D:\\"));
         assert_eq!(resolve_address("\\\\nas\\share").as_deref(), Some("\\\\nas\\share"));
+    }
+
+    #[test]
+    fn changing_folder_drops_old_items() {
+        let mut t = Tab::new(Some(PathBuf::from("C:\\x")));
+        t.items = vec![item("a")];
+        t.resort(false);
+        t.click(0, false, false);
+        assert_eq!(t.go(Some(PathBuf::from("C:\\y"))), Some(PathBuf::from("C:\\x")));
+        assert!(t.selected_paths().is_empty() && t.items.is_empty() && t.cursor_item().is_none());
     }
 
     #[test]

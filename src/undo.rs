@@ -58,6 +58,7 @@ pub fn revert(pairs: &Pairs) -> Result<usize, String> {
         }
     }
     for (dir, files) in groups {
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
         if !fsops::transfer(&files, dir, true) {
             return Err(tr("Vorgang abgebrochen").into());
         }
@@ -89,6 +90,12 @@ mod tests {
         std::fs::remove_file(&file).unwrap();
         assert_eq!(revert(&pairs), Ok(1));
         assert!(file.exists() && !dst.join("x.txt").exists());
+
+        let planned = plan_move(std::slice::from_ref(&file), &dst);
+        assert!(fsops::transfer(std::slice::from_ref(&file), &dst, true));
+        std::fs::remove_dir(&src).unwrap();
+        assert_eq!(revert(&moved(planned)), Ok(1));
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "x");
 
         let renamed = fsops::rename(&file, "X.txt").unwrap();
         assert_eq!(revert(&vec![(renamed, file.clone())]), Ok(1));

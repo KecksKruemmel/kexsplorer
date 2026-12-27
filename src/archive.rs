@@ -3,7 +3,8 @@ use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use crate::fsops::Item;
+use crate::bulk;
+use crate::fsops::{self, Item};
 use crate::kit::sprache::tr;
 use crate::kit::sprache::tf;
 
@@ -67,8 +68,9 @@ pub fn parse_listing(text: &str) -> Vec<Entry> {
             let size = fields[4].parse().ok()?;
             let name = rest.trim_start().trim_end_matches(['\r', '\n']);
             let is_dir = fields[0].starts_with('d') || name.ends_with('/');
-            let name = name.trim_end_matches('/').to_string();
-            (!name.is_empty()).then_some(Entry { name, size, is_dir })
+            let name = name.trim_end_matches('/');
+            let name = name.strip_prefix("./").unwrap_or(name).to_string();
+            (!name.is_empty() && name != ".").then_some(Entry { name, size, is_dir })
         })
         .collect()
 }
@@ -105,23 +107,57 @@ pub fn children(archive: &Path, entries: &[Entry], inner: &str) -> Vec<Item> {
         .collect()
 }
 
+fn unique() -> String {
+    let now = std::time::UNIX_EPOCH.elapsed().map_or(0, |d| d.as_nanos());
+    format!("{:x}-{now:x}", std::process::id())
+}
+
+fn pattern(member: &str) -> String {
+    member
+        .char_indices()
+        .map(|(i, c)| if matches!(c, '*' | '[' | ']' | '^' | '$') || i == 0 && c == '-' { '?' } else { c })
+        .collect()
+}
+
 pub fn extract(archive: &Path, dest: &Path, members: &[String]) -> Result<(), String> {
     std::fs::create_dir_all(dest).map_err(|e| e.to_string())?;
-    run(tar().arg("-xf").arg(archive).arg("-C").arg(dest).args(members)).map(|_| ())
+    let archive = std::path::absolute(archive).map_err(|e| e.to_string())?;
+    run(tar().current_dir(dest).arg("-xf").arg(archive).args(members.iter().map(|m| pattern(m)))).map(|_| ())
+}
+
+pub fn extract_here(archive: &Path, dir: &Path) -> Result<(), String> {
+    let staging = dir.join(format!(".kecks-entpacken-{}", unique()));
+    let result = extract(archive, &staging, &[]);
+    merge(&staging, dir).map_err(|e| format!("{}: {e}", staging.display()))?;
+    result
+}
+
+fn merge(from: &Path, to: &Path) -> std::io::Result<()> {
+    for entry in std::fs::read_dir(from)?.collect::<std::io::Result<Vec<_>>>()? {
+        let (path, target) = (entry.path(), to.join(entry.file_name()));
+        let is_dir = entry.file_type()?.is_dir();
+        if !target.exists() {
+            fsops::move_new(&path, &target)?;
+        } else if is_dir && target.is_dir() {
+            merge(&path, &target)?;
+        } else {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            let (stem, ext) = bulk::split(&name, is_dir);
+            fsops::move_new(&path, &free_name(to, stem, ext))?;
+        }
+    }
+    std::fs::remove_dir(from)
 }
 
 pub fn extract_temp(path: &Path) -> Result<PathBuf, String> {
     let (archive, inner) = split(path).ok_or(tr("Kein Archiv"))?;
-    let mut h: u64 = 1469598103934665603;
-    for b in archive.to_string_lossy().bytes() {
-        h = (h ^ b as u64).wrapping_mul(1099511628211);
-    }
-    let dest = std::env::temp_dir().join("Kexplorer").join(format!("{h:x}"));
+    let dest = std::env::temp_dir().join("Kexplorer").join(unique());
     extract(&archive, &dest, &[inner.clone()])?;
     Ok(dest.join(inner.replace('/', "\\")))
 }
 
 pub fn create_zip(target: &Path, base: &Path, names: &[String]) -> Result<(), String> {
+    let names = names.iter().map(|n| if n.starts_with(['-', '@']) { format!("./{n}") } else { n.clone() });
     run(tar().arg("-a").arg("-c").arg("-f").arg(target).arg("-C").arg(base).args(names)).map(|_| ())
 }
 
@@ -170,5 +206,61 @@ mod tests {
         extract(&zip, &d.join("out"), &[]).unwrap();
         assert_eq!(std::fs::read_to_string(d.join("out/inner/a.txt")).unwrap(), "hallo");
         let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn extract_here_keeps_existing_files() {
+        let d = std::env::temp_dir().join(format!("kecks-hier-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("src/sub")).unwrap();
+        std::fs::write(d.join("src/a.txt"), "Archiv").unwrap();
+        std::fs::write(d.join("src/sub/b.txt"), "Archiv").unwrap();
+        std::fs::write(d.join("src/sub/neu.txt"), "Archiv").unwrap();
+        let zip = d.join("test.zip");
+        create_zip(&zip, &d.join("src"), &["a.txt".into(), "sub".into()]).unwrap();
+        let out = d.join("out");
+        std::fs::create_dir_all(out.join("sub")).unwrap();
+        std::fs::write(out.join("a.txt"), "meins").unwrap();
+        std::fs::write(out.join("sub/b.txt"), "meins").unwrap();
+        extract_here(&zip, &out).unwrap();
+        let read = |n: &str| std::fs::read_to_string(out.join(n)).unwrap();
+        assert_eq!([read("a.txt"), read("a (2).txt")], ["meins", "Archiv"]);
+        assert_eq!([read("sub/b.txt"), read("sub/b (2).txt")], ["meins", "Archiv"]);
+        assert_eq!(read("sub/neu.txt"), "Archiv");
+        assert_eq!(std::fs::read_dir(&out).unwrap().count(), 3);
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn odd_names_are_never_options_or_patterns() {
+        assert_eq!(pattern("--use-compress-program=x"), "?-use-compress-program=x");
+        assert_eq!(pattern("a-b/[1] $x.txt"), "a-b/?1? ?x.txt");
+        let d = std::env::temp_dir().join(format!("kecks-namen-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let names = ["--use-compress-program=x.txt", "-C", "@typen.txt", "[1].txt", "a.txt"];
+        for n in names {
+            std::fs::write(d.join(n), n).unwrap();
+        }
+        let zip = d.join("test.zip");
+        create_zip(&zip, &d, &names.map(String::from)).unwrap();
+        let entries = list(&zip).unwrap();
+        for n in names {
+            assert!(entries.iter().any(|e| e.name == n), "{n} fehlt");
+            let (first, second) = (extract_temp(&zip.join(n)).unwrap(), extract_temp(&zip.join(n)).unwrap());
+            assert_ne!(first, second);
+            for f in [first, second] {
+                assert_eq!(std::fs::read_to_string(&f).unwrap(), n);
+                let _ = std::fs::remove_dir_all(f.parent().unwrap());
+            }
+        }
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn dot_prefix_is_hidden() {
+        let text = "drwxr-xr-x  0 0      0           0 Dec 11 17:22 ./\n-rw-r--r--  0 0      0           5 Dec 11 17:22 ./a.txt\n";
+        let names: Vec<String> = parse_listing(text).into_iter().map(|e| e.name).collect();
+        assert_eq!(names, ["a.txt"]);
     }
 }

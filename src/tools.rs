@@ -26,7 +26,9 @@ fn card() -> egui::Frame {
         .inner_margin(Margin::same(18))
 }
 
-const PAGES: [(Icon, &str); 5] = [(Icon::Folder, "Explorer"), (Icon::List, "Ansicht"), (Icon::Image, "Aussehen"), (Icon::Search, "Suche"), (Icon::Pc, "Über")];
+const SHOWN_GROUPS: usize = 400;
+
+const PAGES: [&str; 5] = ["Explorer", "Ansicht", "Aussehen", "Suche", "Über"];
 
 fn pick(ui: &mut egui::Ui, width: f32, at: usize, names: &[&str], tips: &[&str]) -> Option<usize> {
     let (r, _) = ui.allocate_exact_size(vec2(names.len() as f32 * width, 32.0), Sense::hover());
@@ -108,7 +110,7 @@ impl App {
                 let inner = box_rect.shrink(18.0);
                 let p = ui.painter();
                 p.text(inner.min, Align2::LEFT_TOP, &name, FontId::proportional(16.0), theme::text());
-                p.text(inner.right_top(), Align2::RIGHT_TOP, tr("Leertaste schließt   ·   Pfeiltasten blättern"), FontId::proportional(12.0), theme::muted());
+                p.text(inner.right_top(), Align2::RIGHT_TOP, tr("Leertaste schließt, Pfeiltasten blättern"), FontId::proportional(12.0), theme::muted());
                 p.text(inner.min + vec2(0.0, 26.0), Align2::LEFT_TOP, &size, FontId::proportional(12.0), theme::muted());
                 let area = egui::Rect::from_min_max(inner.min + vec2(0.0, 52.0), inner.max);
                 if let Some((_, Some(text))) = self.quick_text.as_ref().filter(|_| text_file) {
@@ -239,7 +241,7 @@ impl App {
                                 }
                                 if secondary(ui, tr("Alle außer erster")) {
                                     marked.clear();
-                                    for g in gs.iter() {
+                                    for g in gs.iter().take(SHOWN_GROUPS) {
                                         marked.extend(g.files.iter().skip(1).cloned());
                                     }
                                 }
@@ -248,7 +250,7 @@ impl App {
                         ui.add_space(8.0);
                         egui::Frame::new().fill(theme::bg()).corner_radius(theme::R_CONTROL).inner_margin(Margin::same(10)).show(ui, |ui| {
                             egui::ScrollArea::vertical().max_height(420.0).min_scrolled_height(420.0).auto_shrink([false, true]).show(ui, |ui| {
-                                for g in gs.iter().take(400) {
+                                for g in gs.iter().take(SHOWN_GROUPS) {
                                     ui.label(RichText::new(format!("{}  ×  {}", format_size(g.size), g.files.len())).monospace().color(theme::muted()));
                                     for f in &g.files {
                                         ui.horizontal(|ui| {
@@ -289,22 +291,22 @@ impl App {
                     close = true;
                 }
             });
-        let mut recycled = 0;
-        if recycle {
+        let mut message = None;
+        if recycle && let Some(gs) = groups {
             let list: Vec<PathBuf> = marked.iter().cloned().collect();
-            if fsops::recycle(&list) {
-                if let Some(gs) = groups {
-                    for g in gs.iter_mut() {
-                        g.files.retain(|f| !marked.contains(f));
-                    }
-                    gs.retain(|g| g.files.len() > 1);
-                }
-                marked.clear();
-                recycled = list.len();
-            }
+            crate::hash::refresh(gs, marked);
+            let last = gs.iter().any(|g| g.files.iter().all(|f| marked.contains(f)));
+            message = Some(if last || marked.len() != list.len() {
+                tr("Dateien haben sich geändert, bitte Auswahl prüfen").to_string()
+            } else {
+                let ok = fsops::recycle(&list);
+                crate::hash::refresh(gs, marked);
+                let recycled = list.len();
+                if ok { tf!("{recycled} Duplikate im Papierkorb"; recycled) } else { tr("Vorgang abgebrochen").to_string() }
+            });
         }
-        if recycled > 0 {
-            self.notify(tf!("{recycled} Duplikate im Papierkorb"; recycled));
+        if let Some(m) = message {
+            self.notify(m);
             self.tab().reload(ctx);
         }
         if let Some(p) = reveal {
@@ -352,8 +354,8 @@ impl App {
                         ui.label(RichText::new(tr("Einstellungen")).size(15.0).strong().color(theme::text()));
                     });
                     ui.add_space(10.0);
-                    for (i, (icon, name)) in PAGES.into_iter().enumerate() {
-                        if crate::ui::side_item_resp(ui, icon, tr(name), self.settings_page == i).clicked() {
+                    for (i, name) in PAGES.into_iter().enumerate() {
+                        if crate::ui::side_item_resp(ui, tr(name), self.settings_page == i).clicked() {
                             self.settings_page = i;
                         }
                     }
@@ -361,7 +363,7 @@ impl App {
                 let page = egui::Rect::from_min_max(egui::pos2(split + 26.0, all.top() + 16.0), all.max - vec2(14.0, 14.0));
                 ui.scope_builder(egui::UiBuilder::new().max_rect(page), |ui| {
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new(tr(PAGES[self.settings_page.min(4)].1)).size(16.0).strong().color(theme::text()));
+                        ui.label(RichText::new(tr(PAGES[self.settings_page.min(4)])).size(16.0).strong().color(theme::text()));
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             if icons::small(ui, Icon::Close, theme::muted(), tr("Schließen (Esc)")) {
                                 close = true;
@@ -441,7 +443,7 @@ impl App {
                                         ui.spacing_mut().item_spacing = vec2(10.0, 10.0);
                                         let each = (ui.available_width() - 21.0) / 3.0;
                                         for (i, t) in theme::THEMES.iter().enumerate() {
-                                            let (r, _) = ui.allocate_exact_size(vec2(each, 104.0), Sense::hover());
+                                            let (r, _) = ui.allocate_exact_size(vec2(each, 38.0), Sense::hover());
                                             let on = self.settings.theme == i;
                                             let resp = theme::swatch(ui, r, t, on);
                                             if resp.clicked() && !on {
@@ -650,7 +652,7 @@ impl App {
 
             ui.add_space(24.0);
             ui.label(RichText::new(tr("Speicher-Karte")).strong().color(theme::text()));
-            ui.label(RichText::new(tf!("{}  in {} Einträgen   ·   Klick auf einen Ordner geht hinein", format_size(total), blocks.len())).color(theme::muted()));
+            ui.label(RichText::new(tf!("{}  in {} Einträgen, Klick auf einen Ordner geht hinein", format_size(total), blocks.len())).color(theme::muted()));
         });
         ui.add_space(6.0);
         let area = ui.available_rect_before_wrap();
@@ -679,7 +681,7 @@ impl App {
                 let icon = if b.is_dir { Icon::Folder } else if crate::archive::is_archive(&b.path) { Icon::Archive } else { Icon::File };
                 icons::paint(&p, egui::Rect::from_min_size(r.min + vec2(9.0, 9.0), vec2(16.0, 16.0)), icon, theme::gold_bright());
                 p.text(r.min + vec2(31.0, 17.0), Align2::LEFT_CENTER, &b.name, FontId::proportional(14.0), theme::text());
-                p.text(r.min + vec2(10.0, 36.0), Align2::LEFT_CENTER, format!("{}  ·  {share:.1} %", format_size(b.size)), FontId::proportional(11.5), theme::text().gamma_multiply(0.7));
+                p.text(r.min + vec2(10.0, 36.0), Align2::LEFT_CENTER, format!("{}, {share:.1} %", format_size(b.size)), FontId::proportional(11.5), theme::text().gamma_multiply(0.7));
             }
             let inner = egui::Rect::from_min_max(r.min + vec2(6.0, 50.0), r.max - vec2(6.0, 6.0));
             let mut on_child = false;
@@ -713,7 +715,7 @@ impl App {
             if on_child {
                 continue;
             }
-            let resp = resp.on_hover_text(format!("{}\n{}  ·  {share:.1} %", b.name, format_size(b.size)));
+            let resp = resp.on_hover_text(format!("{}\n{}, {share:.1} %", b.name, format_size(b.size)));
             if resp.clicked() && b.is_dir {
                 go = Some(b.path.clone());
             }

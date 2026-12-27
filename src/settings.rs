@@ -3,6 +3,8 @@ use std::path::PathBuf;
 use crate::fsops::data_dir;
 use crate::theme::THEMES;
 
+const RECENT: usize = 15;
+
 #[derive(Clone, Copy, PartialEq)]
 pub enum ViewMode {
     List,
@@ -23,6 +25,7 @@ pub struct Settings {
     pub font: usize,
     pub language: String,
     pub frozen: bool,
+    base: Vec<String>,
 }
 
 impl Settings {
@@ -40,15 +43,16 @@ impl Settings {
             font: 0,
             language: "auto".into(),
             frozen: false,
+            base: Vec::new(),
         }
     }
 
     pub fn load() -> Settings {
         let mut s = Settings::blank();
-        let Ok(text) = std::fs::read_to_string(data_dir().join("settings.txt")) else {
-            return s;
-        };
-        s.read(&text);
+        if let Ok(text) = std::fs::read_to_string(data_dir().join("settings.txt")) {
+            s.read(&text);
+        }
+        s.base = s.lines();
         s
     }
 
@@ -77,10 +81,7 @@ impl Settings {
         s.theme = look.or_else(|| from_old(theme)).or_else(|| from_old(other)).unwrap_or(0);
     }
 
-    pub fn save(&self) {
-        if self.frozen {
-            return;
-        }
+    fn lines(&self) -> Vec<String> {
         let mut out = vec![
             format!("view={}", if self.view == ViewMode::Grid { "grid" } else { "list" }),
             format!("hidden={}", u8::from(self.show_hidden)),
@@ -94,16 +95,55 @@ impl Settings {
         ];
         out.extend(self.favorites.iter().map(|p| format!("fav={}", p.display())));
         out.extend(self.recent.iter().map(|p| format!("recent={}", p.display())));
+        out
+    }
+
+    pub fn save(&mut self) {
+        if self.frozen {
+            return;
+        }
         let dir = data_dir();
+        let file = dir.join("settings.txt");
+        let disk = std::fs::read_to_string(&file).map_or_else(|_| self.base.clone(), |t| t.lines().map(String::from).collect());
+        let out = merged(&self.base, &self.lines(), &disk);
+        let list = |key: &str| out.iter().filter_map(|l| l.strip_prefix(key)).map(PathBuf::from).collect::<Vec<_>>();
+        self.favorites = list("fav=");
+        self.recent = list("recent=");
         let _ = std::fs::create_dir_all(&dir);
-        let _ = std::fs::write(dir.join("settings.txt"), out.join("\n"));
+        let tmp = dir.join(format!("settings.{}.tmp", std::process::id()));
+        if std::fs::write(&tmp, out.join("\n")).and_then(|_| std::fs::rename(&tmp, &file)).is_ok() {
+            self.base = self.lines();
+        }
     }
 
     pub fn remember(&mut self, path: &PathBuf) {
         self.recent.retain(|p| p != path);
         self.recent.insert(0, path.clone());
-        self.recent.truncate(15);
+        self.recent.truncate(RECENT);
     }
+}
+
+fn merged(base: &[String], mine: &[String], disk: &[String]) -> Vec<String> {
+    let key = |l: &String| l.split_once('=').map(|p| p.0.to_string());
+    let of = |lines: &[String], k: &str| -> Vec<String> { lines.iter().filter(|l| l.starts_with(k)).cloned().collect() };
+    let mut out: Vec<String> = mine
+        .iter()
+        .filter(|l| !l.starts_with("fav=") && !l.starts_with("recent="))
+        .map(|l| if base.contains(l) { disk.iter().find(|d| key(d) == key(l)).unwrap_or(l) } else { l })
+        .cloned()
+        .collect();
+    out.extend(of(disk, "fav=").into_iter().filter(|l| mine.contains(l) || !base.contains(l)));
+    out.extend(of(mine, "fav=").into_iter().filter(|l| !base.contains(l) && !disk.contains(l)));
+
+    let mut recent = of(disk, "recent=");
+    if let Some(first) = of(mine, "recent=").into_iter().next()
+        && Some(&first) != of(base, "recent=").first()
+    {
+        recent.retain(|l| *l != first);
+        recent.insert(0, first);
+    }
+    out.extend(recent.into_iter().take(RECENT));
+    out
 }
 
 fn from_old(number: usize) -> Option<usize> {
@@ -117,6 +157,17 @@ fn from_old(number: usize) -> Option<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn two_windows_keep_each_others_changes() {
+        let v = |s: &str| s.split(' ').map(String::from).collect::<Vec<_>>();
+        let base = v("hidden=0 font=0 fav=A fav=B recent=1 recent=2");
+        let disk = v("hidden=1 font=0 fav=A fav=B fav=C recent=3 recent=1 recent=2");
+        let mine = v("hidden=0 font=2 fav=B fav=D recent=2 recent=1");
+        assert_eq!(merged(&base, &mine, &disk), v("hidden=1 font=2 fav=B fav=C fav=D recent=2 recent=3 recent=1"));
+        assert_eq!(merged(&base, &base, &disk), disk);
+        assert_eq!(merged(&base, &mine, &base), v("hidden=0 font=2 fav=B fav=D recent=2 recent=1"));
+    }
 
     #[test]
     fn old_theme_numbers_find_their_theme() {

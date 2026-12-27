@@ -82,7 +82,7 @@ impl Palette {
             card: l.key,
             line: l.plate.lerp_to_gamma(l.text, 0.11),
             hover: l.plate.lerp_to_gamma(l.text, 0.06),
-            selected: l.plate.lerp_to_gamma(l.accent, 0.2),
+            selected: l.plate.lerp_to_gamma(Color32::BLACK, if l.dark { 0.5 } else { 0.12 }),
             danger: if l.dark { rgb(0xe8725e) } else { rgb(0xc0392b) },
             widget: l.key,
         }
@@ -94,7 +94,11 @@ impl Palette {
 }
 
 pub fn swatch(ui: &egui::Ui, r: egui::Rect, t: &Palette, on: bool) -> egui::Response {
-    kit::flach::tile(ui, r, &t.look(), on)
+    kit::flach::chip(ui, r, &t.look(), on)
+}
+
+pub fn picked(p: &egui::Painter, rect: egui::Rect) {
+    p.add(kit::stoff::pressed(rect, 5.0, widget()));
 }
 
 pub fn row_h() -> f32 {

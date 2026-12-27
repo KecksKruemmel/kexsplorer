@@ -18,8 +18,6 @@ pub enum Icon {
     Folder,
     File,
     Pc,
-    Drive,
-    Network,
     Star,
     Recent,
     Plus,
@@ -34,7 +32,6 @@ pub enum Icon {
     Minimize,
     Maximize,
     Restore,
-    Settings,
     Map,
     Archive,
     Split,
@@ -127,11 +124,6 @@ pub fn paint(painter: &egui::Painter, rect: Rect, icon: Icon, color: Color32) {
             line(vec![p(0.5, 0.66), p(0.5, 0.8)]);
             line(vec![p(0.32, 0.82), p(0.68, 0.82)]);
         }
-        Icon::Drive => {
-            painter.rect_stroke(Rect::from_min_max(p(0.12, 0.34), p(0.88, 0.7)), 4.0, st, egui::StrokeKind::Middle);
-            painter.circle_filled(p(0.74, 0.52), w, color);
-            line(vec![p(0.24, 0.52), p(0.5, 0.52)]);
-        }
         Icon::Cloud => {
             let blobs = [(0.32, 0.58, 0.15), (0.52, 0.46, 0.2), (0.72, 0.58, 0.14)];
             let inside = |x: f32, y: f32| {
@@ -151,13 +143,6 @@ pub fn paint(painter: &egui::Painter, rect: Rect, icon: Icon, color: Color32) {
                 })
                 .collect();
             painter.add(egui::Shape::closed_line(pts, st));
-        }
-        Icon::Network => {
-            painter.rect_stroke(Rect::from_min_max(p(0.36, 0.14), p(0.64, 0.36)), 2.0, st, egui::StrokeKind::Middle);
-            painter.rect_stroke(Rect::from_min_max(p(0.1, 0.62), p(0.38, 0.84)), 2.0, st, egui::StrokeKind::Middle);
-            painter.rect_stroke(Rect::from_min_max(p(0.62, 0.62), p(0.9, 0.84)), 2.0, st, egui::StrokeKind::Middle);
-            line(vec![p(0.5, 0.36), p(0.5, 0.5)]);
-            line(vec![p(0.24, 0.62), p(0.24, 0.5), p(0.76, 0.5), p(0.76, 0.62)]);
         }
         Icon::Star => {
             let c = p(0.5, 0.53);
@@ -224,16 +209,6 @@ pub fn paint(painter: &egui::Painter, rect: Rect, icon: Icon, color: Color32) {
         Icon::Restore => {
             painter.rect_stroke(Rect::from_min_max(p(0.26, 0.36), p(0.64, 0.74)), 2.0, st, egui::StrokeKind::Middle);
             line(vec![p(0.38, 0.26), p(0.74, 0.26), p(0.74, 0.62)]);
-        }
-        Icon::Settings => {
-            let c = p(0.5, 0.5);
-            for i in 0..8 {
-                let a = i as f32 * std::f32::consts::FRAC_PI_4;
-                let d = vec2(a.cos(), a.sin());
-                line(vec![c + d * 0.24 * s, c + d * 0.36 * s]);
-            }
-            painter.circle_stroke(c, 0.22 * s, st);
-            painter.circle_filled(c, 0.07 * s, color);
         }
         Icon::Map => {
             painter.rect_stroke(Rect::from_min_max(p(0.14, 0.18), p(0.86, 0.82)), 2.0, st, egui::StrokeKind::Middle);

@@ -1,8 +1,9 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::Read;
 use std::os::windows::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::time::SystemTime;
 
 use windows_sys::Win32::Security::Cryptography::{
     BCRYPT_HASH_HANDLE, BCRYPT_SHA256_ALG_HANDLE, BCryptCreateHash, BCryptDestroyHash, BCryptFinishHash,
@@ -71,9 +72,21 @@ pub fn file(path: &Path, limit: Option<u64>, done: &AtomicU64, cancel: &AtomicBo
 pub struct Dupes {
     pub size: u64,
     pub files: Vec<PathBuf>,
+    pub seen: SystemTime,
+}
+
+pub fn refresh(groups: &mut Vec<Dupes>, marked: &mut HashSet<PathBuf>) {
+    for g in groups.iter_mut() {
+        let (size, seen) = (g.size, g.seen);
+        g.files.retain(|f| std::fs::metadata(f).is_ok_and(|m| m.len() == size && m.modified().is_ok_and(|t| t <= seen)));
+    }
+    groups.retain(|g| g.files.len() > 1);
+    let alive: HashSet<&PathBuf> = groups.iter().flat_map(|g| &g.files).collect();
+    marked.retain(|f| alive.contains(f));
 }
 
 pub fn find_duplicates(root: &Path, min_size: u64, scanned: &AtomicU64, cancel: &AtomicBool) -> Vec<Dupes> {
+    let seen = SystemTime::now();
     let mut by_size: HashMap<u64, Vec<PathBuf>> = HashMap::new();
     let mut stack = vec![root.to_path_buf()];
     while let Some(d) = stack.pop() {
@@ -102,7 +115,7 @@ pub fn find_duplicates(root: &Path, min_size: u64, scanned: &AtomicU64, cancel: 
             let full = if size <= PARTIAL { vec![group] } else { regroup(group, None, &sink, cancel) };
             for mut files in full {
                 files.sort();
-                groups.push(Dupes { size, files });
+                groups.push(Dupes { size, files, seen });
             }
         }
         if cancel.load(Ordering::Relaxed) {
@@ -150,6 +163,15 @@ mod tests {
         assert_eq!(groups[0].size, 200_000);
         assert_eq!(groups[0].files, vec![d.join("a.bin"), d.join("sub").join("b.bin")]);
         assert_eq!(groups[1].files.len(), 2);
+
+        let mut groups = groups;
+        let mut marked = HashSet::from([d.join("sub").join("b.bin"), d.join("sub").join("y.txt")]);
+        refresh(&mut groups, &mut marked);
+        assert_eq!((groups.len(), marked.len()), (2, 2));
+        std::fs::remove_file(d.join("a.bin")).unwrap();
+        std::fs::write(d.join("x.txt"), "etwas anderes").unwrap();
+        refresh(&mut groups, &mut marked);
+        assert!(groups.is_empty() && marked.is_empty());
         let _ = std::fs::remove_dir_all(d);
     }
 }

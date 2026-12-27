@@ -1,7 +1,9 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
+use crate::fsops::move_new;
 use crate::kit::sprache::tr;
+use crate::undo::{Pairs, moved};
 
 pub struct Rule {
     pub find: String,
@@ -56,38 +58,41 @@ pub fn plan(files: &[(PathBuf, String)], rule: &Rule) -> Vec<Planned> {
         .collect()
 }
 
-pub fn apply(planned: &[Planned]) -> (crate::undo::Pairs, Option<String>) {
+pub fn apply(planned: &[Planned]) -> (Pairs, Option<String>) {
     if planned.iter().any(|p| p.problem.is_some()) {
         return (Vec::new(), Some(tr("Bitte zuerst die markierten Namen korrigieren").into()));
     }
     let changes: Vec<&Planned> = planned.iter().filter(|p| file_name(&p.from) != p.to).collect();
-    let mut temps = Vec::new();
+    let mut temps: Pairs = Vec::new();
     for (i, p) in changes.iter().enumerate() {
         let tmp = p.from.with_file_name(format!(".kecks-umbenennen-{i}-{}", std::process::id()));
-        if let Err(e) = std::fs::rename(&p.from, &tmp) {
-            for (orig, t) in temps.iter().rev() {
-                let _ = std::fs::rename(t, orig);
-            }
-            return (Vec::new(), Some(format!("{}: {e}", file_name(&p.from))));
+        if let Err(e) = move_new(&p.from, &tmp) {
+            return (roll_back(Vec::new(), temps), Some(format!("{}: {e}", file_name(&p.from))));
         }
-        temps.push((p.from.clone(), tmp));
+        temps.push((tmp, p.from.clone()));
     }
-    let mut failed = None;
-    let mut done = Vec::new();
-    for ((orig, tmp), p) in temps.iter().zip(&changes) {
+    let mut done: Pairs = Vec::new();
+    for ((tmp, orig), p) in temps.iter().zip(&changes) {
         let target = p.from.with_file_name(&p.to);
-        match std::fs::rename(tmp, &target) {
-            Ok(()) => done.push((target, orig.clone())),
-            Err(e) => {
-                let _ = std::fs::rename(tmp, orig);
-                failed.get_or_insert(format!("{}: {e}", p.to));
-            }
+        if let Err(e) = move_new(tmp, &target) {
+            return (roll_back(done, temps), Some(format!("{}: {e}", p.to)));
         }
+        done.push((target, orig.clone()));
     }
-    (done, failed)
+    (done, None)
 }
 
-fn split(name: &str, is_dir: bool) -> (&str, &str) {
+fn roll_back(done: Pairs, temps: Pairs) -> Pairs {
+    for ((target, _), (tmp, _)) in done.iter().zip(&temps) {
+        let _ = move_new(target, tmp);
+    }
+    for (tmp, orig) in &temps {
+        let _ = move_new(tmp, orig);
+    }
+    moved(done.into_iter().chain(temps).collect())
+}
+
+pub fn split(name: &str, is_dir: bool) -> (&str, &str) {
     if is_dir {
         return (name, "");
     }
@@ -132,6 +137,23 @@ mod tests {
         assert!(p[0].problem.is_none());
         assert_eq!(p[1].problem, Some("Doppelt"));
         assert!(apply(&p).1.is_some());
+    }
+
+    #[test]
+    fn failed_chain_keeps_every_file() {
+        let d = dir("chain");
+        std::fs::write(d.join("01.txt"), "eins").unwrap();
+        std::fs::write(d.join("02.txt"), "zwei").unwrap();
+        let p = vec![
+            Planned { from: d.join("01.txt"), to: "02.txt".into(), problem: None },
+            Planned { from: d.join("02.txt"), to: "x".repeat(300), problem: None },
+        ];
+        let (done, error) = apply(&p);
+        assert!(done.is_empty() && error.is_some());
+        assert_eq!(std::fs::read_to_string(d.join("01.txt")).unwrap(), "eins");
+        assert_eq!(std::fs::read_to_string(d.join("02.txt")).unwrap(), "zwei");
+        assert_eq!(std::fs::read_dir(&d).unwrap().count(), 2);
+        let _ = std::fs::remove_dir_all(d);
     }
 
     #[test]

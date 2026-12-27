@@ -10,6 +10,7 @@ use crate::kit::sprache::{code, tr};
 use windows_sys::Win32::Foundation::{FILETIME, SYSTEMTIME};
 use windows_sys::Win32::Storage::FileSystem::{
     GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDrives, GetVolumeInformationW,
+    MoveFileExW,
 };
 use windows_sys::Win32::System::Threading::{
     GetCurrentThread, SetThreadPriority, THREAD_MODE_BACKGROUND_BEGIN,
@@ -252,6 +253,28 @@ pub fn new_folder(dir: &Path) -> std::io::Result<PathBuf> {
     Ok(candidate)
 }
 
+fn long_wide(path: &Path) -> std::io::Result<Vec<u16>> {
+    let full: Vec<u16> = std::path::absolute(path)?.as_os_str().encode_wide().collect();
+    let text = |s: &str| s.encode_utf16().collect::<Vec<u16>>();
+    let mut out = if full.len() < 248 || full.starts_with(&text(r"\\?\")) {
+        full
+    } else if full.starts_with(&text(r"\\")) {
+        [text(r"\\?\UNC"), full[1..].to_vec()].concat()
+    } else {
+        [text(r"\\?\"), full].concat()
+    };
+    out.push(0);
+    Ok(out)
+}
+
+pub fn move_new(from: &Path, to: &Path) -> std::io::Result<()> {
+    let (from, to) = (long_wide(from)?, long_wide(to)?);
+    if unsafe { MoveFileExW(from.as_ptr(), to.as_ptr(), 0) } == 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    Ok(())
+}
+
 pub fn rename(path: &Path, new_name: &str) -> std::io::Result<PathBuf> {
     let new_name = new_name.trim();
     if new_name.is_empty() || new_name.contains(['\\', '/', ':', '*', '?', '"', '<', '>', '|']) {
@@ -267,7 +290,7 @@ pub fn rename(path: &Path, new_name: &str) -> std::io::Result<PathBuf> {
             tr("Name existiert bereits"),
         ));
     }
-    std::fs::rename(path, &target)?;
+    move_new(path, &target)?;
     Ok(target)
 }
 
@@ -398,6 +421,21 @@ mod tests {
         assert!(is_text("main.RS"));
         assert!(!is_text("bild.png"));
         assert_eq!(extension("Archiv.TAR.GZ"), "gz");
+    }
+
+    #[test]
+    fn move_new_never_replaces() {
+        let base = std::env::temp_dir().join(format!("kexplorer-move-{}", std::process::id()));
+        let deep = base.join("x".repeat(120)).join("y".repeat(120));
+        std::fs::create_dir_all(&deep).unwrap();
+        let (a, b) = (deep.join("a.txt"), deep.join("b.txt"));
+        std::fs::write(&a, "A").unwrap();
+        std::fs::write(&b, "B").unwrap();
+        assert!(move_new(&a, &b).is_err());
+        assert_eq!(std::fs::read_to_string(&b).unwrap(), "B");
+        move_new(&a, &deep.join("c.txt")).unwrap();
+        assert!(!a.exists() && deep.join("c.txt").exists());
+        std::fs::remove_dir_all(&base).unwrap();
     }
 
     #[test]

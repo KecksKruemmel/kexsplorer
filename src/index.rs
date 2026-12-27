@@ -149,7 +149,7 @@ impl Index {
         if let Some(dir) = file.parent() {
             std::fs::create_dir_all(dir)?;
         }
-        let tmp = file.with_extension("tmp");
+        let tmp = file.with_extension(format!("{}.tmp", std::process::id()));
         let mut w = BufWriter::new(std::fs::File::create(&tmp)?);
         for e in &self.entries {
             writeln!(w, "{}\t{}\t{}", e.parent, u8::from(e.is_dir), e.name)?;
@@ -161,14 +161,18 @@ impl Index {
 
     pub fn load(file: &Path) -> std::io::Result<Index> {
         let r = BufReader::new(std::fs::File::open(file)?);
-        let mut entries = Vec::new();
+        let broken = || std::io::Error::from(std::io::ErrorKind::InvalidData);
+        let mut entries: Vec<Entry> = Vec::new();
         for line in r.lines() {
             let line = line?;
             let mut it = line.splitn(3, '\t');
             let (Some(p), Some(d), Some(n)) = (it.next(), it.next(), it.next()) else {
-                continue;
+                return Err(broken());
             };
-            let Ok(parent) = p.parse() else { continue };
+            let parent: u32 = p.parse().map_err(|_| broken())?;
+            if parent != ROOT && parent as usize >= entries.len() {
+                return Err(broken());
+            }
             entries.push(Entry {
                 name: n.into(),
                 parent,
@@ -397,6 +401,10 @@ mod tests {
         idx.save(&file).unwrap();
         let loaded = Index::load(&file).unwrap();
         assert_eq!(loaded.entries.len(), idx.entries.len());
+        for bad in ["4294967295\t1\tC:\\\n1\t0\tKreis", "4294967295\t1\tC:\\\nkaputt"] {
+            std::fs::write(&file, bad).unwrap();
+            assert!(Index::load(&file).is_err());
+        }
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
