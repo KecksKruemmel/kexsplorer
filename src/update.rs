@@ -1,13 +1,14 @@
 use std::os::windows::process::CommandExt;
 use std::process::Command;
 
-pub const RELEASES: &str = "https://github.com/KecksKruemmel/kecksplorer/releases/latest";
-const API: &str = "https://api.github.com/repos/KecksKruemmel/kecksplorer/releases/latest";
+pub const RELEASES: &str = "https://github.com/KecksKruemmel/kexplorer/releases/latest";
+// Feste Nummer des Repos, bleibt auch nach einer Umbenennung gleich
+const API: &str = "https://api.github.com/repositories/1492888919/releases/latest";
 
 pub fn latest() -> Option<String> {
     let dir = std::env::var("WINDIR").unwrap_or_else(|_| "C:\\Windows".into());
     let out = Command::new(format!("{dir}\\System32\\curl.exe"))
-        .args(["-s", "-m", "8", "-H", "User-Agent: Kexplorer", "-H", "Accept: application/vnd.github+json", API])
+        .args(["-sL", "-m", "8", "-H", "User-Agent: Kexplorer", "-H", "Accept: application/vnd.github+json", API])
         .creation_flags(0x0800_0000)
         .output()
         .ok()?;

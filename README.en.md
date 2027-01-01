@@ -220,8 +220,8 @@ The back and forward mouse buttons work too. Double-click the title bar to maxim
 Requirements: [Rust](https://rustup.rs) and the *Visual Studio Build Tools* with C++.
 
 ```
-git clone https://github.com/KecksKruemmel/kecksplorer
-cd kecksplorer
+git clone https://github.com/KecksKruemmel/kexplorer
+cd kexplorer
 cargo build --release -p kexplorer
 cargo build --release -p kexplorer-setup
 ```

@@ -136,7 +136,7 @@ pub fn install(payload: &[u8], opts: &Options) -> Result<PathBuf, String> {
     set_str(UNINSTALL_KEY, "Publisher", "KecksKruemmel");
     set_str(UNINSTALL_KEY, "DisplayIcon", &exe_s);
     set_str(UNINSTALL_KEY, "InstallLocation", &dir.display().to_string());
-    set_str(UNINSTALL_KEY, "URLInfoAbout", "https://github.com/KecksKruemmel/kecksplorer");
+    set_str(UNINSTALL_KEY, "URLInfoAbout", "https://github.com/KecksKruemmel/kexplorer");
     set_str(UNINSTALL_KEY, "UninstallString", &format!("\"{}\" --uninstall", uninstaller.display()));
     set_dword(UNINSTALL_KEY, "EstimatedSize", size_kb);
     set_dword(UNINSTALL_KEY, "NoModify", 1);

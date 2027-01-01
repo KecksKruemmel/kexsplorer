@@ -85,9 +85,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > notes.md <<'MD'
-          * Einheitlicher Look, der alte Retro-Stil ist raus
-          * 16 Farbschemata, wer Retro genutzt hat, landet beim passenden normalen
-          * Setup im gleichen Look
+          * Der Hinweis auf neue Versionen funktioniert wieder
+          * Alle Links zeigen auf das umbenannte Repo `kexplorer`
+
+          **Wichtig:** Version 0.7.0 und älter melden dieses Update nicht von selbst. Bitte einmal von Hand laden, danach klappt es wieder automatisch.
 
           Einfach das neue Setup laufen lassen. Favoriten und Einstellungen bleiben erhalten.
 

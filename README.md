@@ -218,8 +218,8 @@ Die Maustasten Zurück und Vor funktionieren auch. Doppelklick auf die Titelleis
 Voraussetzungen: [Rust](https://rustup.rs) und die *Visual Studio Build Tools* mit C++.
 
 ```
-git clone https://github.com/KecksKruemmel/kecksplorer
-cd kecksplorer
+git clone https://github.com/KecksKruemmel/kexplorer
+cd kexplorer
 cargo build --release -p kexplorer
 cargo build --release -p kexplorer-setup
 ```
